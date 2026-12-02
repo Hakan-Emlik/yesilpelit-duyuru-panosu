@@ -3,17 +3,8 @@
   "bolge": "Atakum",
   "ilceId": 2025,
   "saatDilimi": "Europe/Istanbul",
-  "guncellendi": "2026-12-01T10:21:47.635Z",
+  "guncellendi": "2026-12-02T17:13:23.910Z",
   "gunler": {
-    "2026-11-17": {
-      "imsak": "05:33",
-      "gunes": "07:16",
-      "ogle": "12:30",
-      "ikindi": "15:04",
-      "aksam": "17:23",
-      "yatsi": "18:55",
-      "hicri": "08 Cemâziyelâhir 1448"
-    },
     "2026-11-18": {
       "imsak": "05:34",
       "gunes": "07:18",
@@ -148,6 +139,15 @@
       "aksam": "17:15",
       "yatsi": "18:50",
       "hicri": "23 Cemâziyelâhir 1448"
+    },
+    "2026-12-03": {
+      "imsak": "05:48",
+      "gunes": "07:34",
+      "ogle": "12:35",
+      "ikindi": "14:58",
+      "aksam": "17:15",
+      "yatsi": "18:50",
+      "hicri": "24 Cemâziyelâhir 1448"
     }
   }
 }
