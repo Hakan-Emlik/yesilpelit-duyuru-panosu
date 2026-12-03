@@ -9,9 +9,9 @@ echo   YESILPELIT DUYURU PANOSU - GUNCELLEME VE YAYIN
 echo ========================================================
 echo.
 echo Bu islem:
-echo 1. Yapilan degisiklikleri derler (index.html guncellenir)
-echo 2. Git uzerine kalici olarak kaydeder (commit)
-echo 3. GitHub Pages uzerine yukler (git push)
+echo 1. Fazilet vakitlerini ve degisiklikleri derler (index.html)
+echo 2. Degisiklikleri Git uzerine kaydeder (commit)
+echo 3. GitHub bot guncellemeleriyle cakismasiz birlestirip yukler (push)
 echo 4. Bagli TV ve ekranlara otomatik yenileme sinyali gonderir
 echo.
 
@@ -29,7 +29,8 @@ if %ERRORLEVEL% NEQ 0 (
     )
 )
 
-echo [1/4] index.html yeniden derleniyor...
+echo [1/4] Vakitler kontrol ediliyor ve index.html derleniyor...
+"%NODE_CMD%" "%~dp0scripts\fetch_prayer.js" >nul 2>nul
 "%NODE_CMD%" "%~dp0scripts\build_standalone.js"
 if %ERRORLEVEL% NEQ 0 (
     echo [HATA] Derleme basarisiz oldu.
@@ -39,17 +40,33 @@ if %ERRORLEVEL% NEQ 0 (
 
 echo.
 echo [2/4] Degisiklikler Git'e kaydediliyor...
-git add .
+git add -A
 set "DATETIME=%date% %time%"
-git commit -m "Duyuru Panosu Guncellemesi: !DATETIME!"
+git diff --cached --quiet
+if %ERRORLEVEL% NEQ 0 (
+    git commit -m "Duyuru Panosu Guncellemesi: !DATETIME!"
+) else (
+    echo [BILGI] Yeni yerel degisiklik yok, mevcut kayitlar kontrol ediliyor.
+)
 
 echo.
-echo [3/4] GitHub Pages'e yukleniyor (git push)...
+echo [3/4] GitHub bot kayitlari senkronize edilip yukleniyor...
+git fetch origin main >nul 2>nul
+if %ERRORLEVEL% EQU 0 (
+    git merge origin/main -X ours --no-edit >nul 2>nul
+    "%NODE_CMD%" "%~dp0scripts\build_standalone.js" >nul 2>nul
+    git add index.html assets/data/version.json assets/data/fazilet_atakum.json >nul 2>nul
+    git diff --cached --quiet
+    if !ERRORLEVEL! NEQ 0 (
+        git commit -m "Duyuru Panosu Birlestirme ve Derleme: !DATETIME!" >nul 2>nul
+    )
+)
+
 git push origin main
 if %ERRORLEVEL% EQU 0 (
     echo [BILGI] GitHub Pages'e basariyla yuklendi!
 ) else (
-    echo [BILGI] GitHub'a yuklenemedi veya internet yok. Ancak yerel degisiklikler kaydedildi.
+    echo [UYARI] GitHub'a yuklenemedi veya internet baglantisi yok. Yerel degisiklikler kaydedildi.
 )
 
 echo.
