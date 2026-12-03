@@ -968,27 +968,13 @@ body.tv-kiosk-mode .prayer-state-pill.next-pill {
   line-height: 1.25;
 }
 
-/* Sağ Alan: Üstte Canlı Etkinlik Kartı + Altta 2'li Grid (Zaman Çizelgesi & Hikmet) */
+/* Sağ Alan: Şu Anki Etkinlik + Ön Planda Günün Hikmeti */
 .schedule-flow-wrapper {
   display: flex;
   flex-direction: column;
   gap: 10px;
   min-width: 0;
-}
-
-.right-bottom-grid {
-  flex: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 10px;
-  align-items: stretch;
   min-height: 0;
-}
-
-@media (max-width: 920px) {
-  .right-bottom-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* ==========================================================================
@@ -1188,271 +1174,19 @@ body.tv-kiosk-mode .current-activity-card {
 }
 
 /* ==========================================================================
-   CANLI GÜNLÜK ZAMAN ÇİZELGESİ KARTI (TIMELINE CARD)
-   ========================================================================== */
-.timeline-card {
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-card);
-  border: 1.5px solid var(--border-brand);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
-  overflow: hidden;
-  min-height: 290px;
-}
-
-.timeline-card-header {
-  padding: 8px 14px;
-  background: linear-gradient(to right, rgba(7, 42, 25, 0.07), rgba(21, 128, 61, 0.04));
-  border-bottom: 1px solid var(--border-light);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-body.dark-mode .timeline-card-header,
-body.tv-kiosk-mode .timeline-card-header {
-  background: rgba(0, 0, 0, 0.28);
-}
-
-.timeline-header-left {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-family: 'Outfit', sans-serif;
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: var(--text-main);
-}
-
-.timeline-header-left i {
-  color: var(--gold-500);
-}
-
-.timeline-count-badge {
-  font-size: 0.66rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(21, 128, 61, 0.12);
-  color: var(--brand-700);
-  border: 1px solid rgba(21, 128, 61, 0.22);
-}
-
-body.dark-mode .timeline-count-badge,
-body.tv-kiosk-mode .timeline-count-badge {
-  background: rgba(74, 222, 128, 0.14);
-  color: var(--brand-300);
-  border-color: rgba(74, 222, 128, 0.28);
-}
-
-.timeline-list {
-  flex: 1;
-  overflow-y: auto;
-  max-height: calc(100vh - 390px);
-  min-height: 245px;
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(21, 128, 61, 0.35) transparent;
-}
-
-.timeline-list::-webkit-scrollbar {
-  width: 5px;
-}
-
-.timeline-list::-webkit-scrollbar-thumb {
-  background: rgba(21, 128, 61, 0.35);
-  border-radius: 999px;
-}
-
-@media (max-width: 1120px) {
-  .timeline-list {
-    max-height: 360px;
-  }
-}
-
-.timeline-step-row {
-  display: grid;
-  grid-template-columns: 26px 98px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
-  padding: 6px 9px;
-  border-radius: 7px;
-  background: var(--bg-card-subtle);
-  border: 1px solid var(--border-light);
-  transition: var(--transition);
-}
-
-.timeline-step-row:hover {
-  border-color: var(--border-brand);
-}
-
-.timeline-step-row.is-past {
-  opacity: 0.56;
-}
-
-.timeline-step-row.is-next {
-  border-color: rgba(217, 119, 6, 0.5);
-  background: linear-gradient(90deg, rgba(245, 158, 11, 0.08), var(--bg-card-subtle));
-}
-
-.timeline-step-row.is-active {
-  background: linear-gradient(135deg, #072a19 0%, #0f5132 100%);
-  border: 1.5px solid var(--gold-400);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgba(7, 42, 25, 0.22);
-}
-
-.timeline-step-marker {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.timeline-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  background: rgba(21, 128, 61, 0.12);
-  color: var(--brand-700);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.7rem;
-}
-
-body.dark-mode .timeline-dot,
-body.tv-kiosk-mode .timeline-dot {
-  background: rgba(74, 222, 128, 0.14);
-  color: var(--brand-300);
-}
-
-.timeline-step-row.is-past .timeline-dot {
-  background: rgba(100, 116, 139, 0.15);
-  color: var(--text-subtle);
-}
-
-.timeline-step-row.is-active .timeline-dot {
-  background: var(--gold-400);
-  color: var(--slate-950);
-  box-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
-}
-
-.timeline-step-time {
-  font-family: 'Outfit', monospace;
-  font-variant-numeric: tabular-nums;
-  font-size: 0.75rem;
-  font-weight: 800;
-  color: var(--brand-800);
-  white-space: nowrap;
-}
-
-body.dark-mode .timeline-step-time,
-body.tv-kiosk-mode .timeline-step-time {
-  color: var(--gold-300);
-}
-
-.timeline-step-row.is-active .timeline-step-time {
-  color: var(--gold-300);
-}
-
-.timeline-step-info {
-  min-width: 0;
-}
-
-.timeline-step-title-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 5px;
-}
-
-.timeline-step-title {
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: var(--text-main);
-  line-height: 1.2;
-}
-
-.timeline-step-row.is-active .timeline-step-title {
-  color: #ffffff;
-  font-weight: 800;
-}
-
-.timeline-step-desc {
-  font-size: 0.68rem;
-  color: var(--text-subtle);
-  line-height: 1.25;
-  margin-top: 1px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.timeline-step-row.is-active .timeline-step-desc {
-  color: var(--brand-100);
-  white-space: normal;
-}
-
-.timeline-status-tag {
-  font-size: 0.56rem;
-  font-weight: 900;
-  padding: 1px 6px;
-  border-radius: 999px;
-  letter-spacing: 0.04em;
-}
-
-.timeline-status-tag.tag-active {
-  background: var(--gold-400);
-  color: var(--slate-950);
-}
-
-.timeline-status-tag.tag-next {
-  background: rgba(217, 119, 6, 0.18);
-  color: var(--gold-600);
-}
-
-body.dark-mode .timeline-status-tag.tag-next,
-body.tv-kiosk-mode .timeline-status-tag.tag-next {
-  color: var(--gold-300);
-}
-
-.timeline-fazilet-chip {
-  font-size: 0.58rem;
-  font-weight: 700;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: rgba(21, 128, 61, 0.14);
-  color: var(--brand-700);
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-body.dark-mode .timeline-fazilet-chip,
-body.tv-kiosk-mode .timeline-fazilet-chip,
-.timeline-step-row.is-active .timeline-fazilet-chip {
-  background: rgba(255, 255, 255, 0.15);
-  color: var(--gold-200);
-}
-
-/* ==========================================================================
-   GÜNÜN HİKMET KÖŞESİ (ÂYET-İ KERÎME VE HADÎS-İ ŞERÎF)
+   GÜNÜN HİKMET KÖŞESİ (ÖN PLANDA - ÂYET-İ KERÎME VE HADÎS-İ ŞERÎF)
    ========================================================================== */
 .hikmet-card {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background: var(--bg-card);
-  border: 1.5px solid rgba(202, 138, 4, 0.38);
+  border: 1.5px solid rgba(202, 138, 4, 0.42);
   border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
   position: relative;
   overflow: hidden;
-  min-height: 290px;
   transition: var(--transition);
 }
 
@@ -1579,7 +1313,8 @@ body.tv-kiosk-mode .hikmet-tab-btn.active {
 
 .hikmet-body {
   flex: 1;
-  padding: 12px 14px;
+  min-height: 0;
+  padding: 16px 24px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1590,7 +1325,7 @@ body.tv-kiosk-mode .hikmet-tab-btn.active {
 .hikmet-dual-wrapper {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
   text-align: center;
   animation: hikmetFadeIn 0.35s ease-out;
 }
@@ -1623,9 +1358,9 @@ body.tv-kiosk-mode .hikmet-type-indicator {
 
 .hikmet-arabic-text {
   font-family: 'Amiri', 'Traditional Arabic', serif;
-  font-size: 1.32rem;
+  font-size: clamp(1.5rem, 2.2vw, 2.15rem);
   font-weight: 700;
-  line-height: 1.7;
+  line-height: 1.75;
   color: #064e3b;
   direction: rtl;
   text-align: center;
@@ -1637,13 +1372,13 @@ body.tv-kiosk-mode .hikmet-arabic-text {
 }
 
 .hikmet-turkish-wrap {
-  padding: 0 8px;
+  padding: 0 14px;
 }
 
 .hikmet-turkish-text {
-  font-size: 0.9rem;
+  font-size: clamp(0.98rem, 1.25vw, 1.22rem);
   font-weight: 600;
-  line-height: 1.48;
+  line-height: 1.52;
   color: var(--text-main);
   font-style: italic;
 }
@@ -1906,49 +1641,145 @@ body.tv-kiosk-mode .hikmet-progress-bar {
 }
 
 /* ==========================================================================
-   GERÇEK TV / KİOSK YAYIN MODU (UZAKTAN OKUNABİLİRLİK & SADELEŞTİRME)
+   GERÇEK TV / KİOSK YAYIN MODU — TAM EKRANA KUSURSUZ SIĞDIRMA (100VH)
    ========================================================================== */
-body.tv-kiosk-mode .main-content {
-  max-width: 100%;
-  padding: 10px 24px;
-  gap: 10px;
+body.tv-kiosk-mode {
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+body.tv-kiosk-mode .main-header {
+  flex-shrink: 0;
+  position: relative;
 }
 
 body.tv-kiosk-mode .header-container {
   max-width: 100%;
-  padding: 8px 24px;
+  padding: 6px 20px;
+}
+
+body.tv-kiosk-mode .main-content {
+  flex: 1;
+  min-height: 0;
+  max-width: 100%;
+  padding: 8px 20px 10px;
+  gap: 8px;
+  overflow: hidden;
+}
+
+body.tv-kiosk-mode .announcement-bar,
+body.tv-kiosk-mode .prayer-board-card {
+  flex-shrink: 0;
+}
+
+body.tv-kiosk-mode .weekend-program-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body.tv-kiosk-mode .section-top-header {
+  flex-shrink: 0;
+  padding: 5px 14px;
+}
+
+body.tv-kiosk-mode .program-layout-grid {
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: clamp(270px, 24vw, 410px) minmax(0, 1fr);
+  padding: 8px 14px 10px;
+  gap: 14px;
+  overflow: hidden;
+}
+
+body.tv-kiosk-mode .poster-frame-wrapper {
+  min-height: 0;
+  height: 100%;
+  padding: 6px;
+  overflow: hidden;
+}
+
+body.tv-kiosk-mode .poster-showcase-frame {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  height: 100%;
+}
+
+body.tv-kiosk-mode .poster-showcase-frame img {
+  max-height: 100%;
+  max-width: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+body.tv-kiosk-mode .poster-footer-caption {
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+body.tv-kiosk-mode .schedule-flow-wrapper {
+  min-height: 0;
+  height: 100%;
+  gap: 10px;
+  overflow: hidden;
+}
+
+body.tv-kiosk-mode .current-activity-card {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  gap: 6px;
+}
+
+body.tv-kiosk-mode .hikmet-card {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body.tv-kiosk-mode .hikmet-body {
+  padding: 12px 24px;
+  overflow: hidden;
 }
 
 body.tv-kiosk-mode .clock-time {
-  font-size: 1.85rem;
+  font-size: clamp(1.35rem, 1.9vw, 1.85rem);
 }
 
 body.tv-kiosk-mode .prayer-time {
-  font-size: 1.38rem;
+  font-size: clamp(1.1rem, 1.45vw, 1.42rem);
 }
 
 body.tv-kiosk-mode .prayer-card.active .prayer-time {
-  font-size: 1.5rem;
+  font-size: clamp(1.18rem, 1.55vw, 1.52rem);
 }
 
 body.tv-kiosk-mode .current-activity-title {
-  font-size: 1.5rem;
+  font-size: clamp(1.2rem, 1.6vw, 1.55rem);
 }
 
 body.tv-kiosk-mode .hikmet-arabic-text {
-  font-size: 1.5rem;
+  font-size: clamp(1.45rem, 2.3vw, 2.25rem);
+  line-height: 1.65;
 }
 
 body.tv-kiosk-mode .hikmet-turkish-text {
-  font-size: 1.02rem;
+  font-size: clamp(0.95rem, 1.3vw, 1.28rem);
 }
 
-/* TV ekranında gereksiz tıklama/yazdırma kontrollerini gizle */
+/* TV ekranında gereksiz tıklama/yazdırma kontrollerini ve alt bilgiyi gizle */
 body.tv-kiosk-mode .pdf-action-buttons,
 body.tv-kiosk-mode #btnToggleFazilet,
 body.tv-kiosk-mode .poster-overlay-hint,
 body.tv-kiosk-mode .hikmet-actions,
-body.tv-kiosk-mode #btnToggleTheme {
+body.tv-kiosk-mode #btnToggleTheme,
+body.tv-kiosk-mode .board-footer {
   display: none !important;
 }
 

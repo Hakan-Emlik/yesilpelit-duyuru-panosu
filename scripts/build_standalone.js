@@ -340,76 +340,59 @@ ${styleCss}
             </div>
           </div>
 
-          <!-- 2. ALT ÇİFT KOLON: GÜNLÜK ZAMAN ÇİZELGESİ & GÜNÜN HİKMETİ -->
-          <div class="right-bottom-grid">
-
-            <!-- Sol Alt: Canlı Günlük Zaman Çizelgesi -->
-            <div class="timeline-card" id="timelineCard">
-              <div class="timeline-card-header">
-                <div class="timeline-header-left">
-                  <i class="fa-solid fa-list-check"></i>
-                  <span id="timelineHeaderTitle">Günlük Zaman Çizelgesi</span>
+          <!-- 2. GÜNÜN HİKMET KÖŞESİ (ÖN PLANDA - ÂYET-İ KERÎME VE HADÎS-İ ŞERÎF) -->
+          <div class="hikmet-card" id="hikmetCard">
+            <div class="hikmet-header">
+              <div class="hikmet-title-group">
+                <div class="hikmet-badge">
+                  <i class="fa-solid fa-book-quran"></i>
+                  <span>GÜNÜN HİKMETİ</span>
                 </div>
-                <span class="timeline-count-badge" id="timelineCountBadge">12 Etkinlik</span>
-              </div>
-              <div class="timeline-list" id="scheduleTimelineList"></div>
-            </div>
-
-            <!-- Sağ Alt: Günün Hikmet Köşesi -->
-            <div class="hikmet-card" id="hikmetCard">
-              <div class="hikmet-header">
-                <div class="hikmet-title-group">
-                  <div class="hikmet-badge">
-                    <i class="fa-solid fa-book-quran"></i>
-                    <span>GÜNÜN HİKMETİ</span>
-                  </div>
-                  <span class="hikmet-date-tag" id="hikmetDateTag">Günün Öğüdü</span>
-                </div>
-
-                <div class="hikmet-tabs-nav" role="tablist">
-                  <button class="hikmet-tab-btn active" id="tabAyetBtn" role="tab" aria-selected="true" onclick="APP_MODULE.switchHikmetTab('ayet')">
-                    <i class="fa-solid fa-book-open"></i> Âyet
-                  </button>
-                  <button class="hikmet-tab-btn" id="tabHadisBtn" role="tab" aria-selected="false" onclick="APP_MODULE.switchHikmetTab('hadis')">
-                    <i class="fa-solid fa-feather-pointed"></i> Hadîs
-                  </button>
-                  <button class="hikmet-tab-btn" id="tabDualBtn" role="tab" aria-selected="false" onclick="APP_MODULE.switchHikmetTab('dual')">
-                    <i class="fa-solid fa-table-columns"></i> Birlikte
-                  </button>
-                </div>
+                <span class="hikmet-date-tag" id="hikmetDateTag">Günün Öğüdü</span>
               </div>
 
-              <div class="hikmet-body" id="hikmetBody"></div>
-
-              <div class="hikmet-footer">
-                <div class="hikmet-counter" id="hikmetCounter">
-                  <i class="fa-regular fa-compass"></i> Hikmet 1 / 10
-                </div>
-
-                <div class="hikmet-actions">
-                  <button class="hikmet-nav-btn" onclick="APP_MODULE.prevHikmet()" title="Önceki Hikmet">
-                    <i class="fa-solid fa-chevron-left"></i>
-                  </button>
-                  <button class="hikmet-nav-btn" id="btnPauseHikmet" onclick="APP_MODULE.toggleHikmetPause()" title="Otomatik Geçişi Duraklat">
-                    <i class="fa-solid fa-pause"></i>
-                  </button>
-                  <button class="hikmet-nav-btn" onclick="APP_MODULE.randomHikmet()" title="Rastgele Hikmet Getir">
-                    <i class="fa-solid fa-shuffle"></i>
-                  </button>
-                  <button class="hikmet-nav-btn" onclick="APP_MODULE.nextHikmet()" title="Sonraki Hikmet">
-                    <i class="fa-solid fa-chevron-right"></i>
-                  </button>
-                  <button class="hikmet-nav-btn" id="btnCopyHikmet" onclick="APP_MODULE.copyHikmetText()" title="Metni Kopyala">
-                    <i class="fa-regular fa-copy"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="hikmet-progress-bar" id="hikmetProgressBar">
-                <div class="hikmet-progress-fill" id="hikmetProgressFill"></div>
+              <div class="hikmet-tabs-nav" role="tablist">
+                <button class="hikmet-tab-btn active" id="tabAyetBtn" role="tab" aria-selected="true" onclick="APP_MODULE.switchHikmetTab('ayet')">
+                  <i class="fa-solid fa-book-open"></i> Âyet-i Kerîme
+                </button>
+                <button class="hikmet-tab-btn" id="tabHadisBtn" role="tab" aria-selected="false" onclick="APP_MODULE.switchHikmetTab('hadis')">
+                  <i class="fa-solid fa-feather-pointed"></i> Hadîs-i Şerîf
+                </button>
+                <button class="hikmet-tab-btn" id="tabDualBtn" role="tab" aria-selected="false" onclick="APP_MODULE.switchHikmetTab('dual')">
+                  <i class="fa-solid fa-table-columns"></i> İkisi Bir Arada
+                </button>
               </div>
             </div>
 
+            <div class="hikmet-body" id="hikmetBody"></div>
+
+            <div class="hikmet-footer">
+              <div class="hikmet-counter" id="hikmetCounter">
+                <i class="fa-regular fa-compass"></i> Hikmet 1 / 10
+              </div>
+
+              <div class="hikmet-actions">
+                <button class="hikmet-nav-btn" onclick="APP_MODULE.prevHikmet()" title="Önceki Hikmet">
+                  <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button class="hikmet-nav-btn" id="btnPauseHikmet" onclick="APP_MODULE.toggleHikmetPause()" title="Otomatik Geçişi Duraklat">
+                  <i class="fa-solid fa-pause"></i>
+                </button>
+                <button class="hikmet-nav-btn" onclick="APP_MODULE.randomHikmet()" title="Rastgele Hikmet Getir">
+                  <i class="fa-solid fa-shuffle"></i>
+                </button>
+                <button class="hikmet-nav-btn" onclick="APP_MODULE.nextHikmet()" title="Sonraki Hikmet">
+                  <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button class="hikmet-nav-btn" id="btnCopyHikmet" onclick="APP_MODULE.copyHikmetText()" title="Metni Kopyala">
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="hikmet-progress-bar" id="hikmetProgressBar">
+              <div class="hikmet-progress-fill" id="hikmetProgressFill"></div>
+            </div>
           </div>
 
         </div>

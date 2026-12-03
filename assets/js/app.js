@@ -11,7 +11,6 @@ const APP_MODULE = (() => {
   let currentSelectedProgram = 'haftaici'; // 'haftaici', 'cumartesi', 'pazar'
   let userManuallySwitchedTab = false;
   let lastAutoDetectedType = null;
-  let lastTimelineSignature = '';
 
   const DEFAULT_PROGRAM_CONFIG = {
     haftaici: {
@@ -244,8 +243,7 @@ const APP_MODULE = (() => {
       downloadBtn.download = config.pdfAdi || config.pdfName || 'Yesilpelit-Program.pdf';
     }
 
-    // Zorunlu yeniden çizim için imzayı sıfırla
-    lastTimelineSignature = '';
+    // Şu anki etkinliği güncelle
     updateCurrentActivity();
   }
 
@@ -397,77 +395,6 @@ const APP_MODULE = (() => {
         countdownEl.textContent = (h > 0 ? `${h} sa ` : '') + `${m} dk ${s} sn`;
       }
     }
-
-    renderScheduleTimeline(parsedItems, activeItem, nextItem, currentMins, firstMorningMins, nightStartMins, config);
-  }
-
-  function renderScheduleTimeline(parsedItems, activeItem, nextItem, currentMins, firstMorningMins, nightStartMins, config) {
-    const listEl = document.getElementById('scheduleTimelineList');
-    const countBadgeEl = document.getElementById('timelineCountBadge');
-    const titleLabelEl = document.getElementById('timelineHeaderTitle');
-    if (!listEl) return;
-
-    const signature = `${currentSelectedProgram}|${activeItem ? activeItem.sortedIdx : -1}|${nextItem ? nextItem.sortedIdx : -1}|${parsedItems.map(i => i.time).join(',')}`;
-    if (signature === lastTimelineSignature) return;
-    lastTimelineSignature = signature;
-
-    if (titleLabelEl) {
-      titleLabelEl.textContent = `${config.sekme || 'Günlük'} Zaman Çizelgesi`;
-    }
-    if (countBadgeEl) {
-      countBadgeEl.textContent = `${parsedItems.length} Etkinlik`;
-    }
-
-    const isLateNightEarlyMorning = currentMins < firstMorningMins;
-
-    listEl.innerHTML = parsedItems.map(it => {
-      const isActive = activeItem && it.sortedIdx === activeItem.sortedIdx;
-      const isNext = !isActive && nextItem && it.sortedIdx === nextItem.sortedIdx;
-      let isPast = false;
-      if (!isActive && !isNext) {
-        if (isLateNightEarlyMorning) {
-          isPast = false;
-        } else if (currentMins >= nightStartMins) {
-          isPast = !it.isNightRest;
-        } else {
-          isPast = it.endMins <= currentMins;
-        }
-      }
-
-      const rowClass = isActive ? 'is-active' : (isNext ? 'is-next' : (isPast ? 'is-past' : ''));
-      const badgeHtml = isActive
-        ? '<span class="timeline-status-tag tag-active">ŞU AN</span>'
-        : (isNext ? '<span class="timeline-status-tag tag-next">SIRADAKİ</span>' : '');
-      const prayerTagHtml = it.isDynamicPrayer
-        ? '<span class="timeline-fazilet-chip" title="Fazilet Takvimi vaktine göre otomatik ayarlanır"><i class="fa-solid fa-mosque"></i> Vakitli</span>'
-        : '';
-
-      return `
-        <div class="timeline-step-row ${rowClass}" data-idx="${it.sortedIdx}">
-          <div class="timeline-step-marker">
-            <span class="timeline-dot"><i class="${isPast ? 'fa-solid fa-check' : it.icon}"></i></span>
-          </div>
-          <div class="timeline-step-time">${it.time}</div>
-          <div class="timeline-step-info">
-            <div class="timeline-step-title-row">
-              <span class="timeline-step-title">${it.title}</span>
-              ${prayerTagHtml}
-              ${badgeHtml}
-            </div>
-            <p class="timeline-step-desc">${it.desc}</p>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    // Aktif satırı kendi kutusu içinde yumuşakça ortala (sayfayı kaydırmadan)
-    requestAnimationFrame(() => {
-      const activeRow = listEl.querySelector('.timeline-step-row.is-active');
-      if (activeRow && listEl.scrollHeight > listEl.clientHeight) {
-        const targetTop = activeRow.offsetTop - (listEl.clientHeight / 2) + (activeRow.clientHeight / 2);
-        listEl.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
-      }
-    });
   }
 
   // ==========================================
@@ -909,10 +836,9 @@ const APP_MODULE = (() => {
     setupPrintAction();
     initHikmetSection();
 
-    // Namaz vakti güncellendiğinde akışı ve zaman çizelgesini tazele
+    // Namaz vakti güncellendiğinde akışı tazele
     if (typeof PRAYER_MODULE !== 'undefined') {
       PRAYER_MODULE.onUpdate(() => {
-        lastTimelineSignature = '';
         updateCurrentActivity();
       });
     }
