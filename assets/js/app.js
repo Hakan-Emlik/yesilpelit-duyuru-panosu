@@ -1,19 +1,21 @@
 /**
  * YEŞİLPELİT ÖĞRENCİ YURDU - DİJİTAL DUYURU PANOSU ANA UYGULAMA MANTIĞI
- * Canlı Saat, Dinamik Zaman Akışı, Günün Hikmeti, Kiosk/TV Modu ve Tema Yönetimi.
+ * Canlı Saat, Akıllı Kronolojik Zaman Çizelgesi, Duyuru Şeridi, Günün Hikmeti, Kiosk/TV Modu ve Tema Yönetimi.
  */
 
 const APP_MODULE = (() => {
-  // Gömülü veya dinamik yüklenecek program verisi
   let programData = (typeof EMBEDDED_PROGRAM_DATA !== 'undefined' && EMBEDDED_PROGRAM_DATA) ? EMBEDDED_PROGRAM_DATA : null;
   let hikmetData = (typeof EMBEDDED_HIKMET_DATA !== 'undefined' && EMBEDDED_HIKMET_DATA) ? EMBEDDED_HIKMET_DATA : [];
+  let duyuruData = (typeof EMBEDDED_DUYURU_DATA !== 'undefined' && EMBEDDED_DUYURU_DATA) ? EMBEDDED_DUYURU_DATA : null;
 
-  let currentSelectedProgram = 'haftaici'; // 'haftaici' veya 'haftasonu'
+  let currentSelectedProgram = 'haftaici'; // 'haftaici', 'cumartesi', 'pazar'
+  let userManuallySwitchedTab = false;
+  let lastAutoDetectedType = null;
+  let lastTimelineSignature = '';
 
-  // Varsayılan / Yedek Program Konfigürasyonu
   const DEFAULT_PROGRAM_CONFIG = {
     haftaici: {
-      sekme: 'Hafta İçi Programı',
+      sekme: 'Hafta İçi',
       akisEtiketi: 'Hafta İçi Akışı',
       ikon: 'fa-solid fa-calendar-week text-gold-400',
       baslik: 'HAFTAİÇİ PROGRAMIMIZ',
@@ -23,128 +25,191 @@ const APP_MODULE = (() => {
       afisAlt: 'Yeşilpelit Hafta İçi Günlük Program Afişi',
       pdf: 'assets/docs/haftaici-programi.pdf',
       pdfAdi: 'Yesilpelit-Haftaici-Programi.pdf',
-      akis: [
-        { saat: '05:30', baslik: 'Sabah Namazına Kalkış', aciklama: 'Günün başlangıcı, abdest ve mescide hazırlık', ikon: 'fa-solid fa-bell' },
-        { saat: '06:00', baslik: 'Sabah Namazı - Hatim ve Vazifeler', aciklama: 'Mescidde cemaatle sabah namazı, hatim ve günlük ders vazifeleri', ikon: 'fa-solid fa-mosque' },
-        { saat: '07:00 – 08:00', baslik: 'Kahvaltı', aciklama: 'Yemekhanede toplu sabah kahvaltısı', ikon: 'fa-solid fa-mug-hot' },
-        { saat: '08:00', baslik: 'Okula Çıkış', aciklama: 'Öğrencilerin okul dersleri için yurttan hareketi', ikon: 'fa-solid fa-graduation-cap' },
-        { saat: '11:30 – 13:00', baslik: 'Öğle Yemeği', aciklama: 'Yemekhanede sıcak öğle tabldotu servisi', ikon: 'fa-solid fa-utensils' },
-        { saat: '13:00', baslik: 'Öğle Namazı', aciklama: 'Mescidde cemaatle öğle namazı', ikon: 'fa-solid fa-mosque' },
-        { saat: '16:00', baslik: 'İkindi Namazı', aciklama: 'Mescidde cemaatle ikindi namazı ve tesbihat', ikon: 'fa-solid fa-mosque' },
-        { saat: '17:30 – 18:15', baslik: 'Akşam Yemeği', aciklama: 'Yemekhanede akşam tabldotu servisi', ikon: 'fa-solid fa-utensils' },
-        { saat: '18:15 – 20:00', baslik: 'Dahili Ders', aciklama: 'Etüt salonlarında dahili dersler ve ders çalışma', ikon: 'fa-solid fa-book-open' },
-        { saat: '18:27', vakit: 'aksam', sure: 20, baslik: 'Akşam Namazı (Gruplarda)', aciklama: 'Gruplar halinde mescidde akşam namazı', ikon: 'fa-solid fa-mosque' },
-        { saat: '20:00', baslik: 'Yatsı Namazı', aciklama: 'Mescidde cemaatle yatsı namazı ve tesbihat', ikon: 'fa-solid fa-moon' },
-        { saat: '23:00', baslik: 'İstirahat (Kapılar Kilitlenecek)', aciklama: 'Yurt içi sessizlik ve istirahat — 23:00 da kapılar kilitlenecektir', ikon: 'fa-solid fa-bed' }
-      ]
+      akis: []
     },
-    haftasonu: {
-      sekme: 'Hafta Sonu Programı',
-      akisEtiketi: 'Hafta Sonu Akışı',
+    cumartesi: {
+      sekme: 'Cumartesi',
+      akisEtiketi: 'Cumartesi Akışı',
       ikon: 'fa-solid fa-tree text-gold-400',
       baslik: 'BİR HAFTASONU DAHA NASIL GÜZEL GEÇİRİLİR?',
-      altBaslik: 'Manevi Sohbetler & Dahili Ders — Haftasonu Zaman Çizelgesi',
+      altBaslik: 'Manevi Sohbetler & Dahili Ders — Cumartesi Zaman Çizelgesi',
       afisAciklama: 'Yeşilpelit Öğrenci Yurdu Resmi Haftasonu Oryantasyon ve İntibak Programıdır.',
       afis: 'assets/images/haftasonu-programi.jpg',
-      afisAlt: 'Yeşilpelit Haftasonu Manevi Sohbetler ve Dahili Ders Zaman Çizelgesi Afişi',
+      afisAlt: 'Yeşilpelit Haftasonu Afişi',
       pdf: 'assets/docs/haftasonu-programi.pdf',
       pdfAdi: 'Yesilpelit-Haftasonu-Programi.pdf',
-      akis: [
-        { saat: '05:30', baslik: 'Kalkış', aciklama: 'Günün başlangıcı ve sabah hazırlığı', ikon: 'fa-solid fa-bell' },
-        { saat: '06:00', baslik: 'Sabah Namazı - Hatim', aciklama: 'Mescidde cemaatle sabah namazı ve Kur\'an tilaveti', ikon: 'fa-solid fa-mosque' },
-        { saat: '09:00', baslik: 'Kahvaltı', aciklama: 'Yemekhanede toplu açık büfe kahvaltı', ikon: 'fa-solid fa-mug-hot' },
-        { saat: '09:30', baslik: 'Duha', aciklama: 'Kuşluk vakti nafile namazı', ikon: 'fa-solid fa-sun' },
-        { saat: '09:45', baslik: '1. Ders', aciklama: 'Medrese müfredatı ve ihtisas dersi', ikon: 'fa-solid fa-graduation-cap' },
-        { saat: '11:30', baslik: 'Evrad Şerif', aciklama: 'Günün bereketi için toplu tilavet ve dualar', ikon: 'fa-solid fa-book-quran' },
-        { saat: '12:00', baslik: 'Sohbet', aciklama: 'Manevi rehberlik ve ahlak hasbihali', ikon: 'fa-solid fa-users' },
-        { saat: '12:30', baslik: 'Öğle Namazı', aciklama: 'Mescidde cemaatle öğle namazı', ikon: 'fa-solid fa-mosque' },
-        { saat: '12:45', baslik: 'Öğle Yemeği', aciklama: 'Yemekhanede öğle tabldotu', ikon: 'fa-solid fa-utensils' },
-        { saat: '13:15', baslik: 'Temizlik', aciklama: 'Oda, koridor ve etüt alanları düzeni', ikon: 'fa-solid fa-broom' },
-        { saat: '16:00', baslik: 'İkindi Namazı', aciklama: 'Cemaatle ikindi namazı ve tesbihat', ikon: 'fa-solid fa-mosque' },
-        { saat: '18:00', baslik: 'Akşam Yemeği', aciklama: 'Yemekhanede akşam menüsü', ikon: 'fa-solid fa-utensils' },
-        { saat: '18:30', vakit: 'aksam', sure: 20, baslik: 'Akşam Namazı', aciklama: 'Cemaatle akşam namazı', ikon: 'fa-solid fa-mosque' },
-        { saat: '20:00', baslik: 'Yatsı', aciklama: 'Yatsı namazı ve tesbihat', ikon: 'fa-solid fa-moon' },
-        { saat: '23:00', baslik: 'İstirahat', aciklama: 'Yurt içi sessizlik ve gece istirahati', ikon: 'fa-solid fa-bed' }
-      ]
+      akis: []
+    },
+    pazar: {
+      sekme: 'Pazar',
+      akisEtiketi: 'Pazar Akışı',
+      ikon: 'fa-solid fa-sun text-gold-400',
+      baslik: 'PAZAR GÜNÜ DİNLENME & İNTİBAK PROGRAMI',
+      altBaslik: 'Pazar Kahvaltısı (11:00) & Yeni Haftaya Hazırlık Akışı',
+      afisAciklama: 'Pazar günleri kahvaltı 11:00\'de, akşam yemeği 18:00\'de servis edilmektedir.',
+      afis: 'assets/images/haftasonu-programi.jpg',
+      afisAlt: 'Yeşilpelit Pazar Afişi',
+      pdf: 'assets/docs/haftasonu-programi.pdf',
+      pdfAdi: 'Yesilpelit-Haftasonu-Programi.pdf',
+      akis: []
     }
   };
 
-  function getProgramConfig(type) {
-    if (!programData) return DEFAULT_PROGRAM_CONFIG[type] || DEFAULT_PROGRAM_CONFIG.haftaici;
-
-    if (type === 'haftaici') {
-      return programData.haftaici || DEFAULT_PROGRAM_CONFIG.haftaici;
-    }
-
-    // Hafta sonu: Cumartesi veya Pazar
-    const day = (typeof TR_TIME !== 'undefined') ? TR_TIME.now().weekday : new Date().getDay();
-    if (day === 0 && programData.pazar) {
-      return programData.pazar;
-    }
-    return programData.cumartesi || programData.haftasonu || DEFAULT_PROGRAM_CONFIG.haftasonu;
-  }
-
   function getTodayScheduleType() {
     const day = (typeof TR_TIME !== 'undefined') ? TR_TIME.now().weekday : new Date().getDay();
-    return (day >= 1 && day <= 5) ? 'haftaici' : 'haftasonu';
+    if (day === 6) return 'cumartesi';
+    if (day === 0) return 'pazar';
+    return 'haftaici';
+  }
+
+  function normalizeProgramType(type) {
+    if (type === 'haftasonu') {
+      const today = getTodayScheduleType();
+      return today === 'pazar' ? 'pazar' : 'cumartesi';
+    }
+    if (type === 'cumartesi' || type === 'pazar' || type === 'haftaici') return type;
+    return 'haftaici';
+  }
+
+  function getProgramConfig(type) {
+    const norm = normalizeProgramType(type);
+    if (!programData) return DEFAULT_PROGRAM_CONFIG[norm];
+
+    if (norm === 'haftaici') {
+      return programData.haftaici || DEFAULT_PROGRAM_CONFIG.haftaici;
+    }
+    if (norm === 'pazar') {
+      return programData.pazar || programData.cumartesi || programData.haftasonu || DEFAULT_PROGRAM_CONFIG.pazar;
+    }
+    return programData.cumartesi || programData.haftasonu || DEFAULT_PROGRAM_CONFIG.cumartesi;
+  }
+
+  function parseTimeToMinutes(str) {
+    if (!str) return 0;
+    const match = String(str).trim().match(/^(\d{1,2}):(\d{2})/);
+    if (!match) return 0;
+    return Number(match[1]) * 60 + Number(match[2]);
   }
 
   /**
-   * Namaz vakitleri değiştikçe akış maddelerinin saatlerini günceller.
-   * Örneğin: Akşam Namazı maddesi o günkü resmi akşam vaktini alır.
+   * Akış maddelerinin dinamik namaz saatlerini çözer, kronolojik sıraya dizer
+   * ve çakışan etkinliklerde öncelik / süre kuralını hazırlar.
    */
-  function resolveTimelineItems(rawItems) {
-    if (!Array.isArray(rawItems)) return [];
+  function buildResolvedSchedule(rawItems) {
+    if (!Array.isArray(rawItems) || rawItems.length === 0) return [];
 
-    return rawItems.map(item => {
-      let resolvedTime = item.saat || item.time || '';
+    // 1. Namaz vakitlerini ve açık başlangıç/bitiş dakikalarını çöz
+    const preliminary = rawItems.map((item, rawIdx) => {
+      let displayTime = item.saat || item.time || '';
+      let explicitStart = null;
+      let explicitEnd = null;
+      let isDynamicPrayer = false;
+      const duration = typeof item.sure === 'number' ? item.sure : (item.vakit ? 20 : null);
 
       if (item.vakit && typeof PRAYER_MODULE !== 'undefined') {
         const livePrayerTime = PRAYER_MODULE.getPrayerTime(item.vakit);
         if (livePrayerTime) {
-          if (item.sure && typeof TR_TIME !== 'undefined') {
-            const startM = TR_TIME.toMinutes(livePrayerTime);
-            if (startM !== null) {
-              const endStr = TR_TIME.fromMinutes(startM + item.sure);
-              resolvedTime = `${livePrayerTime} – ${endStr}`;
-            } else {
-              resolvedTime = livePrayerTime;
-            }
+          isDynamicPrayer = true;
+          explicitStart = parseTimeToMinutes(livePrayerTime);
+          if (duration) {
+            explicitEnd = explicitStart + duration;
+            displayTime = `${livePrayerTime} – ${TR_TIME.fromMinutes(explicitEnd)}`;
           } else {
-            resolvedTime = livePrayerTime;
+            displayTime = livePrayerTime;
           }
         }
       }
 
+      if (explicitStart === null) {
+        if (displayTime.includes('–') || displayTime.includes('-')) {
+          const parts = displayTime.split(/[-–]/);
+          explicitStart = parseTimeToMinutes(parts[0]);
+          explicitEnd = parseTimeToMinutes(parts[1]);
+        } else {
+          explicitStart = parseTimeToMinutes(displayTime);
+          if (duration) {
+            explicitEnd = explicitStart + duration;
+          }
+        }
+      }
+
+      const isNightRest = (item.baslik || item.title || '').toLowerCase().includes('istirahat') || explicitStart >= 23 * 60;
+
       return {
-        time: resolvedTime,
+        rawIdx,
+        time: displayTime,
+        startLabel: TR_TIME ? TR_TIME.fromMinutes(explicitStart) : displayTime.split(/[-–]/)[0].trim(),
         title: item.baslik || item.title || '',
         desc: item.aciklama || item.desc || '',
-        icon: item.ikon || item.icon || 'fa-solid fa-bell'
+        icon: item.ikon || item.icon || 'fa-solid fa-bell',
+        startMins: explicitStart,
+        explicitEnd,
+        isDynamicPrayer,
+        isNightRest,
+        priority: item.oncelik || (isDynamicPrayer ? 2 : 1)
       };
+    });
+
+    // 2. Kronolojik olarak sırala (kışın akşam namazı 17:15'e indiğinde otomatik doğru sıraya geçer)
+    preliminary.sort((a, b) => {
+      if (a.startMins !== b.startMins) return a.startMins - b.startMins;
+      return b.priority - a.priority;
+    });
+
+    // 3. Açık bitiş saati olmayan maddelerin bitişini bir sonraki maddenin başlangıcına bağla
+    const firstMorningStart = preliminary[0] ? preliminary[0].startMins : (5 * 60 + 30);
+    return preliminary.map((item, idx) => {
+      let endMins = item.explicitEnd;
+      if (endMins === null || endMins === undefined) {
+        if (item.isNightRest) {
+          endMins = 1440 + firstMorningStart; // Gece boyu sabaha kadar
+        } else if (idx + 1 < preliminary.length) {
+          endMins = preliminary[idx + 1].startMins;
+        } else {
+          endMins = 23 * 60;
+        }
+      }
+      if (!item.isNightRest && endMins <= item.startMins) {
+        endMins = item.startMins + 30;
+      }
+      return { ...item, endMins, sortedIdx: idx };
     });
   }
 
-  function selectProgram(type) {
-    currentSelectedProgram = type;
-    const config = getProgramConfig(type);
+  function updateTodayBadges() {
+    const todayType = getTodayScheduleType();
+    const map = {
+      haftaici: document.getElementById('todayBadgeHaftaici'),
+      cumartesi: document.getElementById('todayBadgeCumartesi'),
+      pazar: document.getElementById('todayBadgePazar')
+    };
+    Object.keys(map).forEach(key => {
+      if (map[key]) {
+        map[key].style.display = (key === todayType) ? 'inline-block' : 'none';
+      }
+    });
+  }
+
+  function selectProgram(type, isManual = true) {
+    const normalized = normalizeProgramType(type);
+    currentSelectedProgram = normalized;
+    if (isManual) userManuallySwitchedTab = true;
+
+    const config = getProgramConfig(normalized);
 
     // Sekme Butonlarını Güncelle
-    const btnHaftaici = document.getElementById('btnTabHaftaici');
-    const btnHaftasonu = document.getElementById('btnTabHaftasonu');
-    if (btnHaftaici && btnHaftasonu) {
-      if (type === 'haftaici') {
-        btnHaftaici.classList.add('active');
-        btnHaftaici.setAttribute('aria-selected', 'true');
-        btnHaftasonu.classList.remove('active');
-        btnHaftasonu.setAttribute('aria-selected', 'false');
-      } else {
-        btnHaftasonu.classList.add('active');
-        btnHaftasonu.setAttribute('aria-selected', 'true');
-        btnHaftaici.classList.remove('active');
-        btnHaftaici.setAttribute('aria-selected', 'false');
-      }
-    }
+    const tabMap = {
+      haftaici: document.getElementById('btnTabHaftaici'),
+      cumartesi: document.getElementById('btnTabCumartesi'),
+      pazar: document.getElementById('btnTabPazar')
+    };
+    Object.keys(tabMap).forEach(key => {
+      const btn = tabMap[key];
+      if (!btn) return;
+      const isSelected = key === normalized;
+      btn.classList.toggle('active', isSelected);
+      btn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+    });
 
     // Başlık ve İkon
     const iconEl = document.getElementById('programHeaderIcon');
@@ -179,7 +244,8 @@ const APP_MODULE = (() => {
       downloadBtn.download = config.pdfAdi || config.pdfName || 'Yesilpelit-Program.pdf';
     }
 
-    // Şu anki etkinliği güncelle
+    // Zorunlu yeniden çizim için imzayı sıfırla
+    lastTimelineSignature = '';
     updateCurrentActivity();
   }
 
@@ -197,101 +263,100 @@ const APP_MODULE = (() => {
 
     const dateEl = document.getElementById('digitalDate');
     if (dateEl) {
-      const options = { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' };
-      dateEl.textContent = now.toLocaleDateString('tr-TR', options);
+      dateEl.textContent = (typeof TR_TIME !== 'undefined')
+        ? TR_TIME.formatLongDate(now)
+        : now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' });
     }
 
     const hijriEl = document.getElementById('digitalHijri');
     if (hijriEl && !hijriEl.dataset.fazilet) {
-      try {
-        const formatter = new Intl.DateTimeFormat('tr-TR-u-ca-islamic-umalqura', {
-          day: 'numeric', month: 'long', year: 'numeric'
-        });
-        hijriEl.textContent = `${formatter.format(now)} (Hicrî)`;
-      } catch (e) {
-        hijriEl.textContent = 'Hicrî Takvim';
+      hijriEl.textContent = (typeof TR_TIME !== 'undefined')
+        ? TR_TIME.formatHijriFallback(now)
+        : 'Hicrî Takvim';
+    }
+
+    // Gece yarısı gün değiştiyse rozetleri ve otomatik seçili günü güncelle
+    const todayType = getTodayScheduleType();
+    if (lastAutoDetectedType !== todayType) {
+      lastAutoDetectedType = todayType;
+      updateTodayBadges();
+      if (!userManuallySwitchedTab) {
+        selectProgram(todayType, false);
+        return;
       }
     }
 
     updateCurrentActivity();
   }
 
-  function parseTimeToMinutes(str) {
-    if (!str) return 0;
-    const match = str.trim().match(/^(\d{1,2}):(\d{2})/);
-    if (!match) return 0;
-    return Number(match[1]) * 60 + Number(match[2]);
-  }
-
   function updateCurrentActivity() {
     const config = getProgramConfig(currentSelectedProgram);
     const rawItems = config.akis || config.timeline || [];
-    const items = resolveTimelineItems(rawItems);
-    if (items.length === 0) return;
+    const parsedItems = buildResolvedSchedule(rawItems);
+    if (parsedItems.length === 0) return;
 
     const timeInfo = (typeof TR_TIME !== 'undefined') ? TR_TIME.now() : null;
     const currentMins = timeInfo ? timeInfo.minutes : (new Date().getHours() * 60 + new Date().getMinutes());
     const currentSecs = timeInfo ? timeInfo.second : new Date().getSeconds();
-
-    // Maddeleri başlama ve bitiş dakikalarıyla hesapla
-    const parsedItems = items.map((item, idx) => {
-      let startMins = 0;
-      let endMins = 0;
-
-      if (item.time.includes('–') || item.time.includes('-')) {
-        const parts = item.time.split(/[-–]/);
-        startMins = parseTimeToMinutes(parts[0]);
-        endMins = parseTimeToMinutes(parts[1]);
-      } else {
-        startMins = parseTimeToMinutes(item.time);
-        if (idx + 1 < items.length) {
-          const nextStartStr = items[idx + 1].time.split(/[-–]/)[0];
-          endMins = parseTimeToMinutes(nextStartStr);
-        } else {
-          endMins = 23 * 60;
-        }
-      }
-
-      return { ...item, startMins, endMins, idx };
-    });
+    const firstMorningMins = parsedItems[0].startMins;
+    const nightItem = parsedItems.find(it => it.isNightRest);
+    const nightStartMins = nightItem ? nightItem.startMins : 23 * 60;
 
     let activeItem = null;
     let nextItem = null;
 
-    // Gece İstirahat dönemi (23:00 - 05:30)
-    if (currentMins >= 23 * 60 || currentMins < 5 * 60 + 30) {
-      activeItem = parsedItems.find(it => it.title.toLowerCase().includes('istirahat')) || {
+    // 1. Gece İstirahat dönemi (23:00 - sabah ilk madde)
+    if (currentMins >= nightStartMins || currentMins < firstMorningMins) {
+      activeItem = nightItem || {
+        sortedIdx: parsedItems.length - 1,
         time: '23:00 – 05:30',
+        startLabel: '23:00',
         title: 'Gece İstirahati',
         desc: 'Yurt içi sessizlik ve dinlenme vakti — 23:00\'te kapılar kilitlenir',
-        icon: 'fa-solid fa-bed'
+        icon: 'fa-solid fa-bed',
+        startMins: nightStartMins,
+        endMins: 1440 + firstMorningMins
       };
       nextItem = parsedItems[0];
     } else {
-      for (let i = 0; i < parsedItems.length; i++) {
-        const it = parsedItems[i];
-        if (currentMins >= it.startMins && currentMins < it.endMins) {
-          activeItem = it;
-          nextItem = (i + 1 < parsedItems.length) ? parsedItems[i + 1] : parsedItems[0];
-          break;
-        }
-      }
-
-      if (!activeItem) {
+      // 2. Şu anki dakikayı kapsayan tüm adayları bul (çakışma çözümü: yüksek öncelik / kısa süre kazanır)
+      const activeCandidates = parsedItems.filter(it => !it.isNightRest && currentMins >= it.startMins && currentMins < it.endMins);
+      if (activeCandidates.length > 0) {
+        activeCandidates.sort((a, b) => {
+          if (b.priority !== a.priority) return b.priority - a.priority;
+          return (a.endMins - a.startMins) - (b.endMins - b.startMins);
+        });
+        activeItem = activeCandidates[0];
+      } else {
+        // Arada boşluk varsa en son başlamış maddeyi baz al
         for (let i = parsedItems.length - 1; i >= 0; i--) {
-          if (currentMins >= parsedItems[i].startMins) {
+          if (!parsedItems[i].isNightRest && currentMins >= parsedItems[i].startMins) {
             activeItem = parsedItems[i];
-            nextItem = (i + 1 < parsedItems.length) ? parsedItems[i + 1] : parsedItems[0];
             break;
           }
         }
       }
+
+      // 3. Sıradaki madde: başlangıç saati şu andan ileride olan ilk madde
+      nextItem = parsedItems.find(it => it.startMins > currentMins) || parsedItems[0];
     }
 
     if (!activeItem) {
       activeItem = parsedItems[0];
       nextItem = parsedItems[1] || parsedItems[0];
     }
+
+    // Aktif etkinliğin ilerleme yüzdesini hesapla
+    let actElapsedSec = 0;
+    let actTotalSec = 1800;
+    if (currentMins < firstMorningMins && activeItem.startMins >= nightStartMins) {
+      actTotalSec = ((1440 - activeItem.startMins) + firstMorningMins) * 60;
+      actElapsedSec = ((1440 - activeItem.startMins) + currentMins) * 60 + currentSecs;
+    } else {
+      actTotalSec = Math.max(60, (activeItem.endMins - activeItem.startMins) * 60);
+      actElapsedSec = Math.max(0, (currentMins - activeItem.startMins) * 60 + currentSecs);
+    }
+    const actProgressPct = Math.min(100, Math.max(0, (actElapsedSec / actTotalSec) * 100));
 
     // DOM Güncelle
     const timeEl = document.getElementById('currentActivityTime');
@@ -301,37 +366,149 @@ const APP_MODULE = (() => {
     const nextTextEl = document.getElementById('nextActivityText');
     const countdownEl = document.getElementById('activityCountdownTime');
     const periodLabelEl = document.getElementById('currentPeriodLabel');
+    const progressEl = document.getElementById('activityProgressFill');
 
     if (timeEl) timeEl.textContent = activeItem.time;
     if (titleEl) titleEl.textContent = activeItem.title;
     if (descEl) descEl.textContent = activeItem.desc;
     if (iconEl) iconEl.className = activeItem.icon || 'fa-solid fa-bell';
     if (periodLabelEl) {
-      periodLabelEl.textContent = config.akisEtiketi || (currentSelectedProgram === 'haftaici' ? 'Hafta İçi Akışı' : 'Hafta Sonu Akışı');
+      periodLabelEl.textContent = config.akisEtiketi || 'Günlük Akış';
+    }
+    if (progressEl) {
+      progressEl.style.width = `${actProgressPct.toFixed(1)}%`;
     }
 
     if (nextItem) {
-      const nextStartLabel = nextItem.time.split(/[-–]/)[0].trim();
       if (nextTextEl) {
-        nextTextEl.textContent = `${nextStartLabel} — ${nextItem.title}`;
+        nextTextEl.textContent = `${nextItem.startLabel} — ${nextItem.title}`;
       }
 
       if (countdownEl) {
-        let diffMins = 0;
-        if (nextItem.startMins >= currentMins) {
-          diffMins = nextItem.startMins - currentMins - 1;
-        } else {
-          diffMins = (1440 - currentMins) + nextItem.startMins - 1;
+        const nowTotalSec = currentMins * 60 + currentSecs;
+        let targetSec = nextItem.startMins * 60;
+        if (targetSec <= nowTotalSec) {
+          targetSec += 1440 * 60;
         }
-        if (diffMins < 0) diffMins = 0;
-        const diffSecs = 59 - currentSecs;
-        const h = Math.floor(diffMins / 60);
-        const m = diffMins % 60;
-        const s = (diffSecs < 10 ? '0' : '') + diffSecs;
-
-        countdownEl.textContent = (h > 0 ? `${h} sa ` : '') + `${m} dk ${s} sn kaldı`;
+        const remSec = Math.max(0, targetSec - nowTotalSec);
+        const h = Math.floor(remSec / 3600);
+        const m = Math.floor((remSec % 3600) / 60);
+        const s = String(remSec % 60).padStart(2, '0');
+        countdownEl.textContent = (h > 0 ? `${h} sa ` : '') + `${m} dk ${s} sn`;
       }
     }
+
+    renderScheduleTimeline(parsedItems, activeItem, nextItem, currentMins, firstMorningMins, nightStartMins, config);
+  }
+
+  function renderScheduleTimeline(parsedItems, activeItem, nextItem, currentMins, firstMorningMins, nightStartMins, config) {
+    const listEl = document.getElementById('scheduleTimelineList');
+    const countBadgeEl = document.getElementById('timelineCountBadge');
+    const titleLabelEl = document.getElementById('timelineHeaderTitle');
+    if (!listEl) return;
+
+    const signature = `${currentSelectedProgram}|${activeItem ? activeItem.sortedIdx : -1}|${nextItem ? nextItem.sortedIdx : -1}|${parsedItems.map(i => i.time).join(',')}`;
+    if (signature === lastTimelineSignature) return;
+    lastTimelineSignature = signature;
+
+    if (titleLabelEl) {
+      titleLabelEl.textContent = `${config.sekme || 'Günlük'} Zaman Çizelgesi`;
+    }
+    if (countBadgeEl) {
+      countBadgeEl.textContent = `${parsedItems.length} Etkinlik`;
+    }
+
+    const isLateNightEarlyMorning = currentMins < firstMorningMins;
+
+    listEl.innerHTML = parsedItems.map(it => {
+      const isActive = activeItem && it.sortedIdx === activeItem.sortedIdx;
+      const isNext = !isActive && nextItem && it.sortedIdx === nextItem.sortedIdx;
+      let isPast = false;
+      if (!isActive && !isNext) {
+        if (isLateNightEarlyMorning) {
+          isPast = false;
+        } else if (currentMins >= nightStartMins) {
+          isPast = !it.isNightRest;
+        } else {
+          isPast = it.endMins <= currentMins;
+        }
+      }
+
+      const rowClass = isActive ? 'is-active' : (isNext ? 'is-next' : (isPast ? 'is-past' : ''));
+      const badgeHtml = isActive
+        ? '<span class="timeline-status-tag tag-active">ŞU AN</span>'
+        : (isNext ? '<span class="timeline-status-tag tag-next">SIRADAKİ</span>' : '');
+      const prayerTagHtml = it.isDynamicPrayer
+        ? '<span class="timeline-fazilet-chip" title="Fazilet Takvimi vaktine göre otomatik ayarlanır"><i class="fa-solid fa-mosque"></i> Vakitli</span>'
+        : '';
+
+      return `
+        <div class="timeline-step-row ${rowClass}" data-idx="${it.sortedIdx}">
+          <div class="timeline-step-marker">
+            <span class="timeline-dot"><i class="${isPast ? 'fa-solid fa-check' : it.icon}"></i></span>
+          </div>
+          <div class="timeline-step-time">${it.time}</div>
+          <div class="timeline-step-info">
+            <div class="timeline-step-title-row">
+              <span class="timeline-step-title">${it.title}</span>
+              ${prayerTagHtml}
+              ${badgeHtml}
+            </div>
+            <p class="timeline-step-desc">${it.desc}</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Aktif satırı kendi kutusu içinde yumuşakça ortala (sayfayı kaydırmadan)
+    requestAnimationFrame(() => {
+      const activeRow = listEl.querySelector('.timeline-step-row.is-active');
+      if (activeRow && listEl.scrollHeight > listEl.clientHeight) {
+        const targetTop = activeRow.offsetTop - (listEl.clientHeight / 2) + (activeRow.clientHeight / 2);
+        listEl.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+      }
+    });
+  }
+
+  // ==========================================
+  // KAYAN DUYURU ŞERİDİ (ANNOUNCEMENT TICKER)
+  // ==========================================
+  function initAnnouncements() {
+    const bar = document.getElementById('announcementBar');
+    const track = document.getElementById('announcementTrack');
+    const labelEl = document.getElementById('announcementLabelText');
+    if (!bar || !track) return;
+
+    if (!duyuruData || duyuruData.aktif === false || !Array.isArray(duyuruData.duyurular) || duyuruData.duyurular.length === 0) {
+      bar.style.display = 'none';
+      return;
+    }
+
+    bar.style.display = 'flex';
+    if (labelEl && duyuruData.baslik) {
+      labelEl.textContent = duyuruData.baslik;
+    }
+
+    const duration = Number(duyuruData.hizSaniye) > 10 ? Number(duyuruData.hizSaniye) : 42;
+    track.style.setProperty('--ticker-duration', `${duration}s`);
+
+    const buildItemsHtml = () => duyuruData.duyurular.map(d => {
+      const typeClass = d.tur ? `ticker-pill-${d.tur}` : 'ticker-pill-bilgi';
+      return `
+        <div class="ticker-item">
+          <span class="ticker-pill ${typeClass}">
+            <i class="${d.ikon || 'fa-solid fa-bullhorn'}"></i>
+            ${d.etiket || 'DUYURU'}
+          </span>
+          <span class="ticker-text">${d.metin || ''}</span>
+          <span class="ticker-sep">✦</span>
+        </div>
+      `;
+    }).join('');
+
+    // Kesintisiz sonsuz akış için içeriği iki kez yan yana yerleştir
+    const singlePass = buildItemsHtml();
+    track.innerHTML = `<div class="ticker-pass">${singlePass}</div><div class="ticker-pass" aria-hidden="true">${singlePass}</div>`;
   }
 
   function setupLightbox() {
@@ -374,18 +551,34 @@ const APP_MODULE = (() => {
     const btn = document.getElementById('btnToggleKiosk');
     if (!btn) return;
 
+    const syncKioskButton = (isActive) => {
+      document.body.classList.toggle('tv-kiosk-mode', isActive);
+      btn.innerHTML = isActive
+        ? '<i class="fa-solid fa-compress text-gold-400"></i>'
+        : '<i class="fa-solid fa-tv"></i>';
+      btn.title = isActive ? 'TV / Pano Modundan Çık (ESC)' : 'Pano / TV Modu (Tam Ekran)';
+    };
+
     btn.addEventListener('click', () => {
-      document.body.classList.toggle('tv-kiosk-mode');
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-        btn.innerHTML = '<i class="fa-solid fa-compress"></i>';
-        btn.title = 'Tam Ekrandan Çık';
+      const willEnter = !document.body.classList.contains('tv-kiosk-mode');
+      if (willEnter) {
+        syncKioskButton(true);
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        }
       } else {
-        if (document.exitFullscreen) {
+        syncKioskButton(false);
+        if (document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         }
-        btn.innerHTML = '<i class="fa-solid fa-expand"></i>';
-        btn.title = 'Pano / TV Modu (Tam Ekran)';
+      }
+    });
+
+    document.addEventListener('fullscreenchange', () => {
+      if (!document.fullscreenElement && document.body.classList.contains('tv-kiosk-mode')) {
+        syncKioskButton(false);
+      } else if (document.fullscreenElement && !document.body.classList.contains('tv-kiosk-mode')) {
+        syncKioskButton(true);
       }
     });
   }
@@ -404,8 +597,8 @@ const APP_MODULE = (() => {
       document.body.classList.toggle('dark-mode');
       const isDark = document.body.classList.contains('dark-mode');
       localStorage.setItem('yesilpelit_theme', isDark ? 'dark' : 'light');
-      btn.innerHTML = isDark 
-        ? '<i class="fa-solid fa-sun text-gold-400"></i>' 
+      btn.innerHTML = isDark
+        ? '<i class="fa-solid fa-sun text-gold-400"></i>'
         : '<i class="fa-solid fa-moon"></i>';
     });
   }
@@ -424,15 +617,13 @@ const APP_MODULE = (() => {
   let activeHikmetTab = 'ayet'; // 'ayet', 'hadis', 'dual'
   let hikmetProgressTimer = null;
   let hikmetProgressPercent = 0;
+  let isHikmetManuallyPaused = false;
   const HIKMET_CYCLE_DURATION = 15000;
 
   function getTodayHikmetIndex() {
     if (!hikmetData || hikmetData.length === 0) return 0;
-    const now = new Date();
-    const start = new Date(now.getFullYear(), 0, 0);
-    const diff = (now - start) + ((start.getTimezoneOffset() - now.getTimezoneOffset()) * 60 * 1000);
-    const dayOfYear = Math.floor(diff / (1000 * 60 * 60 * 24));
-    return dayOfYear % hikmetData.length;
+    const dayNum = (typeof TR_TIME !== 'undefined') ? TR_TIME.dayOfYear() : 1;
+    return dayNum % hikmetData.length;
   }
 
   function initHikmetSection() {
@@ -443,9 +634,8 @@ const APP_MODULE = (() => {
 
     const card = document.getElementById('hikmetCard');
     if (card) {
-      card.addEventListener('mouseenter', pauseHikmetAutoCycle);
-      card.addEventListener('mouseleave', startHikmetAutoCycle);
-      card.addEventListener('touchstart', pauseHikmetAutoCycle, { passive: true });
+      card.addEventListener('mouseenter', () => { if (!isHikmetManuallyPaused) pauseHikmetAutoCycle(); });
+      card.addEventListener('mouseleave', () => { if (!isHikmetManuallyPaused) startHikmetAutoCycle(); });
     }
   }
 
@@ -466,11 +656,23 @@ const APP_MODULE = (() => {
     const tabAyet = document.getElementById('tabAyetBtn');
     const tabHadis = document.getElementById('tabHadisBtn');
     const tabDual = document.getElementById('tabDualBtn');
-    [tabAyet, tabHadis, tabDual].forEach(b => { if (b) b.classList.remove('active'); });
+    [tabAyet, tabHadis, tabDual].forEach(b => {
+      if (b) {
+        b.classList.remove('active');
+        b.setAttribute('aria-selected', 'false');
+      }
+    });
 
-    if (activeHikmetTab === 'ayet' && tabAyet) tabAyet.classList.add('active');
-    else if (activeHikmetTab === 'hadis' && tabHadis) tabHadis.classList.add('active');
-    else if (activeHikmetTab === 'dual' && tabDual) tabDual.classList.add('active');
+    if (activeHikmetTab === 'ayet' && tabAyet) {
+      tabAyet.classList.add('active');
+      tabAyet.setAttribute('aria-selected', 'true');
+    } else if (activeHikmetTab === 'hadis' && tabHadis) {
+      tabHadis.classList.add('active');
+      tabHadis.setAttribute('aria-selected', 'true');
+    } else if (activeHikmetTab === 'dual' && tabDual) {
+      tabDual.classList.add('active');
+      tabDual.setAttribute('aria-selected', 'true');
+    }
 
     const bodyEl = document.getElementById('hikmetBody');
     if (!bodyEl) return;
@@ -523,26 +725,32 @@ const APP_MODULE = (() => {
       `;
     } else {
       bodyEl.innerHTML = `
-        <div class="hikmet-dual-grid">
-          <div class="hikmet-mini-card">
-            <div class="hikmet-type-indicator">
-              <i class="fa-solid fa-book-open"></i> ÂYET-İ KERÎME
+        <div class="hikmet-dual-wrapper">
+          <div class="hikmet-dual-grid">
+            <div class="hikmet-mini-card">
+              <div class="hikmet-type-indicator">
+                <i class="fa-solid fa-book-open"></i> ÂYET-İ KERÎME
+              </div>
+              <div class="hikmet-arabic-text" dir="rtl">${item.ayet.arabic}</div>
+              <div class="hikmet-turkish-text">${item.ayet.turkish}</div>
+              <div class="hikmet-source-tag" style="margin: auto auto 0;">
+                <i class="fa-solid fa-bookmark text-gold-400"></i> ${item.ayet.source}
+              </div>
             </div>
-            <div class="hikmet-arabic-text" dir="rtl">${item.ayet.arabic}</div>
-            <div class="hikmet-turkish-text">${item.ayet.turkish}</div>
-            <div class="hikmet-source-tag" style="margin: 0 auto;">
-              <i class="fa-solid fa-bookmark text-gold-400"></i> ${item.ayet.source}
+            <div class="hikmet-mini-card">
+              <div class="hikmet-type-indicator">
+                <i class="fa-solid fa-feather-pointed"></i> HADÎS-İ ŞERÎF
+              </div>
+              <div class="hikmet-arabic-text" dir="rtl">${item.hadis.arabic}</div>
+              <div class="hikmet-turkish-text">${item.hadis.turkish}</div>
+              <div class="hikmet-source-tag" style="margin: auto auto 0;">
+                <i class="fa-solid fa-bookmark text-gold-400"></i> ${item.hadis.source}
+              </div>
             </div>
           </div>
-          <div class="hikmet-mini-card">
-            <div class="hikmet-type-indicator">
-              <i class="fa-solid fa-feather-pointed"></i> HADÎS-İ ŞERÎF
-            </div>
-            <div class="hikmet-arabic-text" dir="rtl">${item.hadis.arabic}</div>
-            <div class="hikmet-turkish-text">${item.hadis.turkish}</div>
-            <div class="hikmet-source-tag" style="margin: 0 auto;">
-              <i class="fa-solid fa-bookmark text-gold-400"></i> ${item.hadis.source}
-            </div>
+          <div class="hikmet-reflection-box">
+            <i class="fa-solid fa-lightbulb text-gold-400"></i>
+            <span><strong>Tefekkür:</strong> ${item.reflection}</span>
           </div>
         </div>
       `;
@@ -580,6 +788,24 @@ const APP_MODULE = (() => {
     resetHikmetProgress();
   }
 
+  function toggleHikmetPause() {
+    isHikmetManuallyPaused = !isHikmetManuallyPaused;
+    const btn = document.getElementById('btnPauseHikmet');
+    if (isHikmetManuallyPaused) {
+      pauseHikmetAutoCycle();
+      if (btn) {
+        btn.innerHTML = '<i class="fa-solid fa-play"></i>';
+        btn.title = 'Otomatik Geçişi Başlat';
+      }
+    } else {
+      startHikmetAutoCycle();
+      if (btn) {
+        btn.innerHTML = '<i class="fa-solid fa-pause"></i>';
+        btn.title = 'Otomatik Geçişi Duraklat';
+      }
+    }
+  }
+
   function copyHikmetText() {
     if (!hikmetData || hikmetData.length === 0) return;
     const item = hikmetData[activeHikmetIndex];
@@ -606,7 +832,6 @@ const APP_MODULE = (() => {
 
   function startHikmetAutoCycle() {
     pauseHikmetAutoCycle();
-    hikmetProgressPercent = 0;
     const progressEl = document.getElementById('hikmetProgressFill');
 
     hikmetProgressTimer = setInterval(() => {
@@ -618,6 +843,10 @@ const APP_MODULE = (() => {
           activeHikmetTab = 'hadis';
         } else if (activeHikmetTab === 'hadis') {
           activeHikmetTab = 'ayet';
+          if (hikmetData && hikmetData.length > 0) {
+            activeHikmetIndex = (activeHikmetIndex + 1) % hikmetData.length;
+          }
+        } else if (activeHikmetTab === 'dual') {
           if (hikmetData && hikmetData.length > 0) {
             activeHikmetIndex = (activeHikmetIndex + 1) % hikmetData.length;
           }
@@ -654,22 +883,24 @@ const APP_MODULE = (() => {
         if (res.ok) hikmetData = await res.json();
       } catch (e) {}
     }
+
+    if (!duyuruData) {
+      try {
+        const res = await fetch('assets/data/duyurular.json');
+        if (res.ok) duyuruData = await res.json();
+      } catch (e) {}
+    }
   }
 
   async function init() {
     await loadDataIfStandalone();
 
     const todayType = getTodayScheduleType();
-    const badgeHaftaici = document.getElementById('todayBadgeHaftaici');
-    const badgeHaftasonu = document.getElementById('todayBadgeHaftasonu');
-    if (todayType === 'haftaici') {
-      if (badgeHaftaici) badgeHaftaici.style.display = 'inline-block';
-    } else {
-      if (badgeHaftasonu) badgeHaftasonu.style.display = 'inline-block';
-    }
+    lastAutoDetectedType = todayType;
+    updateTodayBadges();
+    selectProgram(todayType, false);
 
-    selectProgram(todayType);
-
+    initAnnouncements();
     updateLiveClock();
     setInterval(updateLiveClock, 1000);
     setupLightbox();
@@ -678,9 +909,10 @@ const APP_MODULE = (() => {
     setupPrintAction();
     initHikmetSection();
 
-    // Namaz vakti güncellendiğinde akışı tazele
+    // Namaz vakti güncellendiğinde akışı ve zaman çizelgesini tazele
     if (typeof PRAYER_MODULE !== 'undefined') {
       PRAYER_MODULE.onUpdate(() => {
+        lastTimelineSignature = '';
         updateCurrentActivity();
       });
     }
@@ -693,6 +925,7 @@ const APP_MODULE = (() => {
     nextHikmet,
     prevHikmet,
     randomHikmet,
+    toggleHikmetPause,
     copyHikmetText
   };
 })();

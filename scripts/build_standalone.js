@@ -7,7 +7,7 @@
  * Artık:
  * 1. CSS tek kaynaktır: `assets/css/style.css`
  * 2. JS tek kaynaktır: `assets/js/time.js`, `prayer.js`, `app.js`, `sync.js`
- * 3. İçerikler JSON'dur: `assets/data/program.json`, `hikmet.json`, `fazilet_atakum.json`
+ * 3. İçerikler JSON'dur: `assets/data/program.json`, `hikmet.json`, `duyurular.json`, `fazilet_atakum.json`
  * 4. Dosyalarda yapılan herhangi bir düzenleme bu derleyici çalıştırıldığında anında `index.html`'e yansır!
  */
 
@@ -25,8 +25,8 @@ const paths = {
   syncJs: path.join(ROOT_DIR, 'assets', 'js', 'sync.js'),
   programJson: path.join(ROOT_DIR, 'assets', 'data', 'program.json'),
   hikmetJson: path.join(ROOT_DIR, 'assets', 'data', 'hikmet.json'),
+  duyuruJson: path.join(ROOT_DIR, 'assets', 'data', 'duyurular.json'),
   faziletJson: path.join(ROOT_DIR, 'assets', 'data', 'fazilet_atakum.json'),
-  samsunJsonFallback: path.join(ROOT_DIR, 'assets', 'data', 'samsun_vakitler.json'),
   versionJson: path.join(ROOT_DIR, 'assets', 'data', 'version.json'),
 
   logoImg: path.join(ROOT_DIR, 'assets', 'images', 'logo.png'),
@@ -48,12 +48,14 @@ const syncJs = fs.readFileSync(paths.syncJs, 'utf8');
 const hikmetData = JSON.parse(fs.readFileSync(paths.hikmetJson, 'utf8'));
 const programData = JSON.parse(fs.readFileSync(paths.programJson, 'utf8'));
 
+let duyuruData = null;
+if (fs.existsSync(paths.duyuruJson)) {
+  try { duyuruData = JSON.parse(fs.readFileSync(paths.duyuruJson, 'utf8')); } catch (e) {}
+}
+
 let faziletData = null;
 if (fs.existsSync(paths.faziletJson)) {
   try { faziletData = JSON.parse(fs.readFileSync(paths.faziletJson, 'utf8')); } catch (e) {}
-}
-if (!faziletData && fs.existsSync(paths.samsunJsonFallback)) {
-  try { faziletData = JSON.parse(fs.readFileSync(paths.samsunJsonFallback, 'utf8')); } catch (e) {}
 }
 
 // 3. Medya Dosyalarını Base64 Formatına Dönüştür
@@ -70,7 +72,7 @@ const posterWeekendB64 = toBase64(paths.posterWeekendImg, 'image/jpeg');
 const pdfWeekdayB64 = toBase64(paths.pdfWeekday, 'application/pdf');
 const pdfWeekendB64 = toBase64(paths.pdfWeekend, 'application/pdf');
 
-// Program verisine gömülü base64 afiş ve PDF'leri ekle
+// Program verisine gömülü base64 afiş ve PDF'leri ekle (aynı görseli iki kez gömmemek için paylaşımlı referans veya doğrudan eşleme)
 if (programData.haftaici) {
   programData.haftaici.afisB64 = posterWeekdayB64 || programData.haftaici.afis;
   programData.haftaici.pdfB64 = pdfWeekdayB64 || programData.haftaici.pdf;
@@ -78,6 +80,10 @@ if (programData.haftaici) {
 if (programData.cumartesi) {
   programData.cumartesi.afisB64 = posterWeekendB64 || programData.cumartesi.afis;
   programData.cumartesi.pdfB64 = pdfWeekendB64 || programData.cumartesi.pdf;
+}
+if (programData.pazar) {
+  programData.pazar.afisB64 = posterWeekendB64 || programData.pazar.afis;
+  programData.pazar.pdfB64 = pdfWeekendB64 || programData.pazar.pdf;
 }
 if (programData.haftasonu) {
   programData.haftasonu.afisB64 = posterWeekendB64 || programData.haftasonu.afis;
@@ -93,11 +99,12 @@ const htmlContent = `<!DOCTYPE html>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Yeşilpelit Öğrenci Yurdu Duyuru Panosu | Samsun Namaz Vakitleri & Günlük Program</title>
+  <title>Yeşilpelit Öğrenci Yurdu Duyuru Panosu | Samsun Atakum Namaz Vakitleri & Günlük Program</title>
   <link rel="icon" type="image/png" href="${logoB64}">
 
   <!-- Google Yazı Tipleri -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Font Awesome -->
@@ -114,7 +121,7 @@ ${styleCss}
        ========================================== -->
   <header class="main-header">
     <div class="header-container">
-      
+
       <!-- Logo ve Kurumsal Başlık -->
       <a href="#" class="brand-wrapper" aria-label="Yeşilpelit Öğrenci Yurdu Ana Sayfası">
         <div class="logo-frame">
@@ -144,8 +151,8 @@ ${styleCss}
           <i class="fa-solid fa-moon"></i>
         </button>
 
-        <button class="btn-icon-action" id="btnToggleKiosk" title="Pano / TV Modu (Tam Ekran)" aria-label="Tam Ekran Modu">
-          <i class="fa-solid fa-expand"></i>
+        <button class="btn-icon-action" id="btnToggleKiosk" title="Pano / TV Modu (Tam Ekran)" aria-label="TV Pano Modu">
+          <i class="fa-solid fa-tv"></i>
         </button>
       </div>
 
@@ -157,9 +164,20 @@ ${styleCss}
        ========================================== -->
   <main class="main-content">
 
-    <!-- 1. BÖLÜM: SAMSUN NAMAZ VAKİTLERİ VİTRİNİ -->
+    <!-- KAYAN DUYURU & HATIRLATMA BANDI -->
+    <aside class="announcement-bar" id="announcementBar" aria-label="Önemli Yurt Duyuruları">
+      <div class="announcement-label">
+        <i class="fa-solid fa-bullhorn"></i>
+        <span id="announcementLabelText">DUYURULAR</span>
+      </div>
+      <div class="announcement-viewport">
+        <div class="announcement-track" id="announcementTrack"></div>
+      </div>
+    </aside>
+
+    <!-- 1. BÖLÜM: SAMSUN ATAKUM NAMAZ VAKİTLERİ VİTRİNİ -->
     <section class="prayer-board-card" id="namaz-vakitleri" aria-label="Namaz Vakitleri Bölümü">
-      
+
       <div class="prayer-header-banner">
         <div class="prayer-title-group">
           <div class="prayer-icon-wrap">
@@ -170,55 +188,51 @@ ${styleCss}
             <div class="prayer-source-row">
               <a href="https://namaz-vakitleri.fazilettakvimi.com/samsun-atakum/2025" target="_blank" rel="noopener noreferrer" class="source-link-tag">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                <span>Fazilet Takvimi</span>
+                <span>Fazilet Takvimi (Atakum · 2025)</span>
               </a>
               <span class="source-separator">·</span>
-              <span class="source-temkin" id="prayerLiveBadge"><i class="fa-solid fa-circle-check text-gold-400"></i> Fazilet Takvimi Samsun Atakum Canlı</span>
+              <span class="source-temkin" id="prayerLiveBadge"><i class="fa-solid fa-circle-check text-gold-400"></i> Fazilet Takvimi Güncel</span>
             </div>
           </div>
         </div>
 
         <div class="prayer-controls-group">
-          <!-- Geri Sayım Kutusu -->
           <div class="next-prayer-countdown-box">
             <i class="fa-regular fa-clock text-gold-400"></i>
             <span class="countdown-label" id="countdownLabel">Sonraki Vakte:</span>
             <span class="countdown-time" id="countdownTime">--:--:--</span>
           </div>
 
-          <!-- Takvim Çekmecesi Aç/Kapat Butonu -->
-          <button class="btn-toggle-widget" id="btnToggleFazilet" title="Fazilet Takvimi Canlı Penceresini Aç/Kapat">
+          <button class="btn-toggle-widget" id="btnToggleFazilet" title="Fazilet Takvimi Resmi Penceresini Aç/Kapat">
             <i class="fa-solid fa-calendar-days"></i>
-            <span>Takvim</span>
+            <span>Resmi Takvim</span>
           </button>
         </div>
       </div>
 
-      <!-- Namaz Vakitleri Kart Grid (6 Vakit Tek İnce Satır) -->
-      <div class="prayer-times-grid" id="prayerGrid">
-        <!-- JS ile 6 vakit kartı doldurulur -->
-      </div>
+      <!-- Namaz Vakitleri Kart Grid (6 Vakit) -->
+      <div class="prayer-times-grid" id="prayerGrid"></div>
 
       <!-- Açılır / Kapanır Fazilet Takvimi Resmi Canlı İframe Widget'ı -->
       <div class="fazilet-embed-drawer" id="faziletDrawer">
         <div class="fazilet-iframe-container">
-          <iframe 
-            src="https://namaz-vakitleri.fazilettakvimi.com/samsun-atakum/2025" 
+          <iframe
+            src="https://namaz-vakitleri.fazilettakvimi.com/samsun-atakum/2025"
             title="Fazilet Takvimi Samsun Atakum (2025) Günlük Namaz Vakitleri Resmi Penceresi"
             loading="lazy">
           </iframe>
         </div>
-        <p style="font-size: 0.78rem; color: var(--text-subtle); margin-top: 10px; text-align: right;">
+        <p style="font-size: 0.76rem; color: var(--text-subtle); margin-top: 8px; text-align: right;">
           Doğrudan bağlantı: <a href="https://namaz-vakitleri.fazilettakvimi.com/samsun-atakum/2025" target="_blank" rel="noopener noreferrer" style="color: var(--gold-600); font-weight: 700;">namaz-vakitleri.fazilettakvimi.com/samsun-atakum/2025</a>
         </p>
       </div>
 
     </section>
 
-    <!-- 2. BÖLÜM: GÜNLÜK VE HAFTASONU PROGRAMI & ZAMAN ÇİZELGESİ -->
-    <section class="weekend-program-section" id="haftasonu-programi" aria-label="Günlük Program ve Zaman Çizelgesi">
-      
-      <!-- Bölüm Üst Başlığı, Sekme Değiştirici ve PDF Aksiyonları -->
+    <!-- 2. BÖLÜM: GÜNLÜK PROGRAM VİTRİNİ, ZAMAN ÇİZELGESİ & HİKMET KÖŞESİ -->
+    <section class="weekend-program-section" id="gunluk-program" aria-label="Günlük Program ve Zaman Çizelgesi">
+
+      <!-- Bölüm Üst Başlığı, 3'lü Sekme Seçici ve PDF Aksiyonları -->
       <div class="section-top-header">
         <div class="header-titles-group">
           <h2>
@@ -228,34 +242,36 @@ ${styleCss}
           <p id="programHeaderSubtitle">Düzenli Gün, Verimli Yarınlar — Günlük Zaman Çizelgesi</p>
         </div>
 
-        <!-- Program Seçici Sekmeler (Hafta İçi / Hafta Sonu) -->
+        <!-- Program Seçici Sekmeler (Hafta İçi / Cumartesi / Pazar) -->
         <div class="program-tab-switch" role="tablist" aria-label="Program Dönemi">
           <button class="btn-program-tab" id="btnTabHaftaici" role="tab" aria-selected="false" onclick="APP_MODULE.selectProgram('haftaici')">
             <i class="fa-solid fa-calendar-day"></i>
-            <span>Hafta İçi Programı</span>
+            <span>Hafta İçi</span>
             <span class="tab-today-badge" id="todayBadgeHaftaici" style="display: none;">Bugün</span>
           </button>
-          <button class="btn-program-tab" id="btnTabHaftasonu" role="tab" aria-selected="false" onclick="APP_MODULE.selectProgram('haftasonu')">
+          <button class="btn-program-tab" id="btnTabCumartesi" role="tab" aria-selected="false" onclick="APP_MODULE.selectProgram('cumartesi')">
             <i class="fa-solid fa-tree"></i>
-            <span>Hafta Sonu Programı</span>
-            <span class="tab-today-badge" id="todayBadgeHaftasonu" style="display: none;">Bugün</span>
+            <span>Cumartesi</span>
+            <span class="tab-today-badge" id="todayBadgeCumartesi" style="display: none;">Bugün</span>
+          </button>
+          <button class="btn-program-tab" id="btnTabPazar" role="tab" aria-selected="false" onclick="APP_MODULE.selectProgram('pazar')">
+            <i class="fa-solid fa-sun"></i>
+            <span>Pazar</span>
+            <span class="tab-today-badge" id="todayBadgePazar" style="display: none;">Bugün</span>
           </button>
         </div>
 
         <div class="pdf-action-buttons">
-          <!-- PDF İndir Butonu (Dinamik) -->
           <a href="#" download="Yesilpelit-Program.pdf" class="btn-pdf-download" id="downloadPdfBtn" title="A4 Formatında PDF İndir">
             <i class="fa-solid fa-file-pdf"></i>
             <span id="downloadPdfLabel">PDF İndir</span>
           </a>
 
-          <!-- Yazdır Butonu (A4 Özel Basım) -->
           <button class="btn-secondary-action" id="btnPrintSchedule" title="A4 Sayfa Olarak Yazdır">
             <i class="fa-solid fa-print"></i>
             <span>A4 Yazdır</span>
           </button>
 
-          <!-- Afişi Büyüt -->
           <button class="btn-secondary-action" onclick="document.getElementById('posterTrigger').click()" title="Afişi Tam Boyut İncele">
             <i class="fa-solid fa-magnifying-glass-plus"></i>
             <span>Afişi Büyüt</span>
@@ -263,16 +279,16 @@ ${styleCss}
         </div>
       </div>
 
-      <!-- Çift Görünüm Düzeni: Sol Afiş Çerçevesi + Sağ İnteraktif Zaman Çizelgesi -->
+      <!-- Ana Düzen: Sol Afiş Vitrini + Sağ Canlı Akış & Hikmet -->
       <div class="program-layout-grid">
-        
+
         <!-- Sol Kolon: Afiş Vitrini -->
         <div class="poster-frame-wrapper">
-          <div class="poster-wood-border" id="posterTrigger" title="Büyütmek için tıklayın">
+          <div class="poster-showcase-frame" id="posterTrigger" title="Tam ekran incelemek için tıklayın">
             <img id="activePosterImg" src="" alt="Yeşilpelit Program Afişi">
             <div class="poster-overlay-hint">
-              <i class="fa-solid fa-expand"></i>
-              <span>Afişi İncelemek İçin Tıklayın</span>
+              <i class="fa-solid fa-magnifying-glass-plus"></i>
+              <span>Büyütmek İçin Tıklayın</span>
             </div>
           </div>
           <div class="poster-footer-caption" id="posterCaption">
@@ -280,10 +296,10 @@ ${styleCss}
           </div>
         </div>
 
-        <!-- Sağ Kolon: Şu Anki Program + Özel Ayrılmış Alan -->
+        <!-- Sağ Alan: Şu Anki Etkinlik + Zaman Çizelgesi & Günün Hikmeti -->
         <div class="schedule-flow-wrapper">
-          
-          <!-- 1. ŞU ANKİ ETKİNLİK KARTI (Canlı Vurgu) -->
+
+          <!-- 1. ŞU ANKİ ETKİNLİK KARTI (Canlı Vurgu & İlerleme) -->
           <div class="current-activity-card" id="currentActivityCard">
             <div class="current-activity-header">
               <div class="current-activity-live-badge">
@@ -307,6 +323,10 @@ ${styleCss}
               </div>
             </div>
 
+            <div class="activity-progress-track" title="Mevcut etkinliğin geçen süre oranı">
+              <div class="activity-progress-fill" id="activityProgressFill"></div>
+            </div>
+
             <div class="current-activity-footer">
               <div class="next-activity-row">
                 <i class="fa-solid fa-forward text-gold-400"></i>
@@ -315,68 +335,81 @@ ${styleCss}
               </div>
               <div class="activity-countdown-box" id="activityCountdownBox" title="Sonraki programa kalan süre">
                 <i class="fa-regular fa-hourglass-half"></i>
-                <span id="activityCountdownTime">--:--:--</span>
+                <span id="activityCountdownTime">--:--</span>
               </div>
             </div>
           </div>
 
-          <!-- 2. GÜNÜN HİKMET KÖŞESİ (ÂYET-İ KERÎME VE HADÎS-İ ŞERÎF) -->
-          <div class="hikmet-card" id="hikmetCard">
-            <!-- Üst Başlık & Sekmeler -->
-            <div class="hikmet-header">
-              <div class="hikmet-title-group">
-                <div class="hikmet-badge">
-                  <i class="fa-solid fa-book-quran"></i>
-                  <span>GÜNÜN HİKMETİ</span>
+          <!-- 2. ALT ÇİFT KOLON: GÜNLÜK ZAMAN ÇİZELGESİ & GÜNÜN HİKMETİ -->
+          <div class="right-bottom-grid">
+
+            <!-- Sol Alt: Canlı Günlük Zaman Çizelgesi -->
+            <div class="timeline-card" id="timelineCard">
+              <div class="timeline-card-header">
+                <div class="timeline-header-left">
+                  <i class="fa-solid fa-list-check"></i>
+                  <span id="timelineHeaderTitle">Günlük Zaman Çizelgesi</span>
                 </div>
-                <span class="hikmet-date-tag" id="hikmetDateTag">Günün Öğüdü</span>
+                <span class="timeline-count-badge" id="timelineCountBadge">12 Etkinlik</span>
+              </div>
+              <div class="timeline-list" id="scheduleTimelineList"></div>
+            </div>
+
+            <!-- Sağ Alt: Günün Hikmet Köşesi -->
+            <div class="hikmet-card" id="hikmetCard">
+              <div class="hikmet-header">
+                <div class="hikmet-title-group">
+                  <div class="hikmet-badge">
+                    <i class="fa-solid fa-book-quran"></i>
+                    <span>GÜNÜN HİKMETİ</span>
+                  </div>
+                  <span class="hikmet-date-tag" id="hikmetDateTag">Günün Öğüdü</span>
+                </div>
+
+                <div class="hikmet-tabs-nav" role="tablist">
+                  <button class="hikmet-tab-btn active" id="tabAyetBtn" role="tab" aria-selected="true" onclick="APP_MODULE.switchHikmetTab('ayet')">
+                    <i class="fa-solid fa-book-open"></i> Âyet
+                  </button>
+                  <button class="hikmet-tab-btn" id="tabHadisBtn" role="tab" aria-selected="false" onclick="APP_MODULE.switchHikmetTab('hadis')">
+                    <i class="fa-solid fa-feather-pointed"></i> Hadîs
+                  </button>
+                  <button class="hikmet-tab-btn" id="tabDualBtn" role="tab" aria-selected="false" onclick="APP_MODULE.switchHikmetTab('dual')">
+                    <i class="fa-solid fa-table-columns"></i> Birlikte
+                  </button>
+                </div>
               </div>
 
-              <!-- Sekme Butonları -->
-              <div class="hikmet-tabs-nav" role="tablist">
-                <button class="hikmet-tab-btn active" id="tabAyetBtn" role="tab" aria-selected="true" onclick="APP_MODULE.switchHikmetTab('ayet')">
-                  <i class="fa-solid fa-book-open"></i> Âyet-i Kerîme
-                </button>
-                <button class="hikmet-tab-btn" id="tabHadisBtn" role="tab" aria-selected="false" onclick="APP_MODULE.switchHikmetTab('hadis')">
-                  <i class="fa-solid fa-feather-pointed"></i> Hadîs-i Şerîf
-                </button>
-                <button class="hikmet-tab-btn" id="tabDualBtn" role="tab" aria-selected="false" onclick="APP_MODULE.switchHikmetTab('dual')">
-                  <i class="fa-solid fa-table-columns"></i> İkisi Bir Arada
-                </button>
+              <div class="hikmet-body" id="hikmetBody"></div>
+
+              <div class="hikmet-footer">
+                <div class="hikmet-counter" id="hikmetCounter">
+                  <i class="fa-regular fa-compass"></i> Hikmet 1 / 10
+                </div>
+
+                <div class="hikmet-actions">
+                  <button class="hikmet-nav-btn" onclick="APP_MODULE.prevHikmet()" title="Önceki Hikmet">
+                    <i class="fa-solid fa-chevron-left"></i>
+                  </button>
+                  <button class="hikmet-nav-btn" id="btnPauseHikmet" onclick="APP_MODULE.toggleHikmetPause()" title="Otomatik Geçişi Duraklat">
+                    <i class="fa-solid fa-pause"></i>
+                  </button>
+                  <button class="hikmet-nav-btn" onclick="APP_MODULE.randomHikmet()" title="Rastgele Hikmet Getir">
+                    <i class="fa-solid fa-shuffle"></i>
+                  </button>
+                  <button class="hikmet-nav-btn" onclick="APP_MODULE.nextHikmet()" title="Sonraki Hikmet">
+                    <i class="fa-solid fa-chevron-right"></i>
+                  </button>
+                  <button class="hikmet-nav-btn" id="btnCopyHikmet" onclick="APP_MODULE.copyHikmetText()" title="Metni Kopyala">
+                    <i class="fa-regular fa-copy"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="hikmet-progress-bar" id="hikmetProgressBar">
+                <div class="hikmet-progress-fill" id="hikmetProgressFill"></div>
               </div>
             </div>
 
-            <!-- İçerik Alanı -->
-            <div class="hikmet-body" id="hikmetBody">
-              <!-- Dinamik olarak JS tarafından doldurulacaktır -->
-            </div>
-
-            <!-- Alt Bilgi & Gezinme Çubuğu -->
-            <div class="hikmet-footer">
-              <div class="hikmet-counter" id="hikmetCounter">
-                <i class="fa-regular fa-compass"></i> Hikmet 1 / 10
-              </div>
-              
-              <div class="hikmet-actions">
-                <button class="hikmet-nav-btn" onclick="APP_MODULE.prevHikmet()" title="Önceki Hikmet">
-                  <i class="fa-solid fa-chevron-left"></i>
-                </button>
-                <button class="hikmet-nav-btn" onclick="APP_MODULE.randomHikmet()" title="Farklı Bir Hikmet Getir">
-                  <i class="fa-solid fa-shuffle"></i>
-                </button>
-                <button class="hikmet-nav-btn" onclick="APP_MODULE.nextHikmet()" title="Sonraki Hikmet">
-                  <i class="fa-solid fa-chevron-right"></i>
-                </button>
-                <button class="hikmet-nav-btn copy-btn" id="btnCopyHikmet" onclick="APP_MODULE.copyHikmetText()" title="Metni Kopyala">
-                  <i class="fa-regular fa-copy"></i>
-                </button>
-              </div>
-            </div>
-
-            <!-- Kiosk / TV için Canlı İlerleme Çubuğu -->
-            <div class="hikmet-progress-bar" id="hikmetProgressBar">
-              <div class="hikmet-progress-fill" id="hikmetProgressFill"></div>
-            </div>
           </div>
 
         </div>
@@ -414,10 +447,28 @@ ${styleCss}
        JAVASCRIPT MANTIĞI (TAM ENTEGRE)
        ========================================== -->
   <script>
-    // Gömülü Veriler (Tek Kaynak)
+    // Gömülü Veriler (Tek Kaynak — Ortak Medya Referanslı)
+    const SHARED_WEEKEND_POSTER = ${JSON.stringify(posterWeekendB64)};
+    const SHARED_WEEKEND_PDF = ${JSON.stringify(pdfWeekendB64)};
     const EMBEDDED_FAZILET_DATA = ${JSON.stringify(faziletData)};
-    const EMBEDDED_PROGRAM_DATA = ${JSON.stringify(programData)};
+    const EMBEDDED_PROGRAM_DATA = ${JSON.stringify((() => {
+      // Dosya boyutunu şişirmemek için Cumartesi ve Pazar aynı base64 veriyi paylaşır
+      const clone = JSON.parse(JSON.stringify(programData));
+      if (clone.cumartesi) { delete clone.cumartesi.afisB64; delete clone.cumartesi.pdfB64; }
+      if (clone.pazar) { delete clone.pazar.afisB64; delete clone.pazar.pdfB64; }
+      if (clone.haftasonu) { delete clone.haftasonu.afisB64; delete clone.haftasonu.pdfB64; }
+      return clone;
+    })())};
+    if (EMBEDDED_PROGRAM_DATA.cumartesi) {
+      EMBEDDED_PROGRAM_DATA.cumartesi.afisB64 = SHARED_WEEKEND_POSTER;
+      EMBEDDED_PROGRAM_DATA.cumartesi.pdfB64 = SHARED_WEEKEND_PDF;
+    }
+    if (EMBEDDED_PROGRAM_DATA.pazar) {
+      EMBEDDED_PROGRAM_DATA.pazar.afisB64 = SHARED_WEEKEND_POSTER;
+      EMBEDDED_PROGRAM_DATA.pazar.pdfB64 = SHARED_WEEKEND_PDF;
+    }
     const EMBEDDED_HIKMET_DATA = ${JSON.stringify(hikmetData)};
+    const EMBEDDED_DUYURU_DATA = ${JSON.stringify(duyuruData)};
 
     // 1. İSTANBUL SAATİ MODÜLÜ
 ${timeJs}

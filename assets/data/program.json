@@ -1,8 +1,8 @@
 {
-  "_aciklama": "Program akışları. 'saat' tek saat (\"06:00\") veya aralık (\"07:00 – 08:00\") olabilir. 'vakit' alanı verilen maddeler (imsak, gunes, ogle, ikindi, aksam, yatsi) saatini o günün namaz vaktinden alır; 'saat' yalnızca vakit verisi yoksa kullanılır. 'sure' (dakika) tek saatli maddenin ne kadar süreceğini belirtir. 'pazar' boş (null) bırakılırsa Pazar günü Cumartesi akışı gösterilir.",
+  "_aciklama": "Program akışları. 'saat' tek saat (\"06:00\") veya aralık (\"07:00 – 08:00\") olabilir. 'vakit' alanı verilen maddeler (imsak, gunes, ogle, ikindi, aksam, yatsi) saatini o günün Fazilet Takvimi vaktinden otomatik alır ve kronolojik sıraya yerleştirilir. 'sure' (dakika) tek saatli veya vakit tabanlı maddenin süresini belirtir.",
 
   "haftaici": {
-    "sekme": "Hafta İçi Programı",
+    "sekme": "Hafta İçi",
     "akisEtiketi": "Hafta İçi Akışı",
     "ikon": "fa-solid fa-calendar-week text-gold-400",
     "baslik": "HAFTAİÇİ PROGRAMIMIZ",
@@ -18,22 +18,22 @@
       { "saat": "07:00 – 08:00", "baslik": "Kahvaltı", "aciklama": "Yemekhanede toplu sabah kahvaltısı", "ikon": "fa-solid fa-mug-hot" },
       { "saat": "08:00", "baslik": "Okula Çıkış", "aciklama": "Öğrencilerin okul dersleri için yurttan hareketi", "ikon": "fa-solid fa-graduation-cap" },
       { "saat": "11:30 – 13:00", "baslik": "Öğle Yemeği", "aciklama": "Yemekhanede sıcak öğle tabldotu servisi", "ikon": "fa-solid fa-utensils" },
-      { "saat": "13:00", "baslik": "Öğle Namazı", "aciklama": "Mescidde cemaatle öğle namazı", "ikon": "fa-solid fa-mosque" },
-      { "saat": "16:00", "baslik": "İkindi Namazı", "aciklama": "Mescidde cemaatle ikindi namazı ve tesbihat", "ikon": "fa-solid fa-mosque" },
+      { "saat": "13:00", "sure": 30, "baslik": "Öğle Namazı", "aciklama": "Mescidde cemaatle öğle namazı", "ikon": "fa-solid fa-mosque" },
+      { "saat": "16:00", "sure": 30, "baslik": "İkindi Namazı", "aciklama": "Mescidde cemaatle ikindi namazı ve tesbihat", "ikon": "fa-solid fa-mosque" },
       { "saat": "17:30 – 18:15", "baslik": "Akşam Yemeği", "aciklama": "Yemekhanede akşam tabldotu servisi", "ikon": "fa-solid fa-utensils" },
       { "saat": "18:15 – 20:00", "baslik": "Dahili Ders", "aciklama": "Etüt salonlarında dahili dersler ve ders çalışma", "ikon": "fa-solid fa-book-open" },
-      { "saat": "18:27", "vakit": "aksam", "sure": 20, "baslik": "Akşam Namazı (Gruplarda)", "aciklama": "Gruplar halinde mescidde akşam namazı", "ikon": "fa-solid fa-mosque" },
-      { "saat": "20:00", "baslik": "Yatsı Namazı", "aciklama": "Mescidde cemaatle yatsı namazı ve tesbihat", "ikon": "fa-solid fa-moon" },
+      { "saat": "18:27", "vakit": "aksam", "sure": 20, "oncelik": 2, "baslik": "Akşam Namazı (Gruplarda)", "aciklama": "Fazilet vaktine göre gruplar halinde mescidde akşam namazı", "ikon": "fa-solid fa-mosque" },
+      { "saat": "20:00", "sure": 35, "baslik": "Yatsı Namazı", "aciklama": "Mescidde cemaatle yatsı namazı ve tesbihat", "ikon": "fa-solid fa-moon" },
       { "saat": "23:00", "baslik": "İstirahat (Kapılar Kilitlenecek)", "aciklama": "Yurt içi sessizlik ve istirahat — 23:00'te kapılar kilitlenecektir", "ikon": "fa-solid fa-bed" }
     ]
   },
 
   "cumartesi": {
-    "sekme": "Hafta Sonu Programı",
-    "akisEtiketi": "Hafta Sonu Akışı",
+    "sekme": "Cumartesi",
+    "akisEtiketi": "Cumartesi Akışı",
     "ikon": "fa-solid fa-tree text-gold-400",
     "baslik": "BİR HAFTASONU DAHA NASIL GÜZEL GEÇİRİLİR?",
-    "altBaslik": "Manevi Sohbetler & Dahili Ders — Haftasonu Zaman Çizelgesi",
+    "altBaslik": "Manevi Sohbetler & Dahili Ders — Cumartesi Zaman Çizelgesi",
     "afisAciklama": "Yeşilpelit Öğrenci Yurdu Resmi Haftasonu Oryantasyon ve İntibak Programıdır.",
     "afis": "assets/images/haftasonu-programi.jpg",
     "afisAlt": "Yeşilpelit Haftasonu Manevi Sohbetler ve Dahili Ders Zaman Çizelgesi Afişi",
@@ -42,21 +42,45 @@
     "akis": [
       { "saat": "05:30", "baslik": "Kalkış", "aciklama": "Günün başlangıcı ve sabah hazırlığı", "ikon": "fa-solid fa-bell" },
       { "saat": "06:00", "baslik": "Sabah Namazı - Hatim", "aciklama": "Mescidde cemaatle sabah namazı ve Kur'an tilaveti", "ikon": "fa-solid fa-mosque" },
-      { "saat": "09:00", "baslik": "Kahvaltı", "aciklama": "Yemekhanede toplu açık büfe kahvaltı", "ikon": "fa-solid fa-mug-hot" },
+      { "saat": "09:00", "baslik": "Kahvaltı", "aciklama": "Yemekhanede toplu sabah kahvaltısı", "ikon": "fa-solid fa-mug-hot" },
       { "saat": "09:30", "baslik": "Duha", "aciklama": "Kuşluk vakti nafile namazı", "ikon": "fa-solid fa-sun" },
       { "saat": "09:45", "baslik": "1. Ders", "aciklama": "Medrese müfredatı ve ihtisas dersi", "ikon": "fa-solid fa-graduation-cap" },
-      { "saat": "11:30", "baslik": "Evrad Şerif", "aciklama": "Günün bereketi için toplu tilavet ve dualar", "ikon": "fa-solid fa-book-quran" },
-      { "saat": "12:00", "baslik": "Sohbet", "aciklama": "Manevi rehberlik ve ahlak hasbihali", "ikon": "fa-solid fa-users" },
+      { "saat": "11:30", "baslik": "Evrad-ı Şerif", "aciklama": "Günün bereketi için toplu tilavet ve dualar", "ikon": "fa-solid fa-book-quran" },
+      { "saat": "12:00", "baslik": "Manevi Sohbet", "aciklama": "Manevi rehberlik ve ahlak hasbihali", "ikon": "fa-solid fa-users" },
       { "saat": "12:30", "baslik": "Öğle Namazı", "aciklama": "Mescidde cemaatle öğle namazı", "ikon": "fa-solid fa-mosque" },
       { "saat": "12:45", "baslik": "Öğle Yemeği", "aciklama": "Yemekhanede öğle tabldotu", "ikon": "fa-solid fa-utensils" },
-      { "saat": "13:15", "baslik": "Temizlik", "aciklama": "Oda, koridor ve etüt alanları düzeni", "ikon": "fa-solid fa-broom" },
-      { "saat": "16:00", "baslik": "İkindi Namazı", "aciklama": "Cemaatle ikindi namazı ve tesbihat", "ikon": "fa-solid fa-mosque" },
-      { "saat": "18:00", "baslik": "Akşam Yemeği", "aciklama": "Yemekhanede akşam menüsü", "ikon": "fa-solid fa-utensils" },
-      { "saat": "18:30", "vakit": "aksam", "sure": 20, "baslik": "Akşam Namazı", "aciklama": "Cemaatle akşam namazı", "ikon": "fa-solid fa-mosque" },
-      { "saat": "20:00", "baslik": "Yatsı", "aciklama": "Yatsı namazı ve tesbihat", "ikon": "fa-solid fa-moon" },
+      { "saat": "13:15", "sure": 60, "baslik": "Temizlik & Oda Düzeni", "aciklama": "Oda, koridor ve etüt alanları tertip düzeni", "ikon": "fa-solid fa-broom" },
+      { "saat": "16:00", "sure": 30, "baslik": "İkindi Namazı", "aciklama": "Cemaatle ikindi namazı ve tesbihat", "ikon": "fa-solid fa-mosque" },
+      { "saat": "18:00", "sure": 45, "baslik": "Akşam Yemeği", "aciklama": "Yemekhanede akşam menüsü servisi", "ikon": "fa-solid fa-utensils" },
+      { "saat": "18:30", "vakit": "aksam", "sure": 20, "oncelik": 2, "baslik": "Akşam Namazı", "aciklama": "Fazilet vaktine göre cemaatle akşam namazı", "ikon": "fa-solid fa-mosque" },
+      { "saat": "20:00", "sure": 35, "baslik": "Yatsı Namazı", "aciklama": "Yatsı namazı ve tesbihat", "ikon": "fa-solid fa-moon" },
       { "saat": "23:00", "baslik": "İstirahat", "aciklama": "Yurt içi sessizlik ve gece istirahati", "ikon": "fa-solid fa-bed" }
     ]
   },
 
-  "pazar": null
+  "pazar": {
+    "sekme": "Pazar",
+    "akisEtiketi": "Pazar Akışı",
+    "ikon": "fa-solid fa-sun text-gold-400",
+    "baslik": "PAZAR GÜNÜ DİNLENME & İNTİBAK PROGRAMI",
+    "altBaslik": "Pazar Kahvaltısı (11:00) & Yeni Haftaya Hazırlık Akışı",
+    "afisAciklama": "Pazar günleri kahvaltı 11:00'de, akşam yemeği 18:00'de servis edilmektedir.",
+    "afis": "assets/images/haftasonu-programi.jpg",
+    "afisAlt": "Yeşilpelit Pazar Günü Hatırlatması ve Haftasonu Afişi",
+    "pdf": "assets/docs/haftasonu-programi.pdf",
+    "pdfAdi": "Yesilpelit-Haftasonu-Programi.pdf",
+    "akis": [
+      { "saat": "05:30", "baslik": "Sabah Namazına Kalkış", "aciklama": "Günün başlangıcı, abdest ve mescide hazırlık", "ikon": "fa-solid fa-bell" },
+      { "saat": "06:00", "sure": 45, "baslik": "Sabah Namazı - Hatim", "aciklama": "Mescidde cemaatle sabah namazı ve Kur'an tilaveti", "ikon": "fa-solid fa-mosque" },
+      { "saat": "11:00 – 12:00", "baslik": "Pazar Kahvaltısı", "aciklama": "Yemekhanede Pazar günü geç kahvaltı servisi", "ikon": "fa-solid fa-mug-hot" },
+      { "saat": "12:30", "vakit": "ogle", "sure": 30, "baslik": "Öğle Namazı", "aciklama": "Mescidde cemaatle öğle namazı", "ikon": "fa-solid fa-mosque" },
+      { "saat": "13:15 – 16:00", "baslik": "Serbest Zaman & Kişisel Bakım", "aciklama": "Dinlenme, çamaşır/ütülü hazırlık ve bireysel çalışma saati", "ikon": "fa-solid fa-compass" },
+      { "saat": "16:00", "sure": 30, "baslik": "İkindi Namazı", "aciklama": "Cemaatle ikindi namazı ve tesbihat", "ikon": "fa-solid fa-mosque" },
+      { "saat": "18:00 – 18:45", "baslik": "Akşam Yemeği", "aciklama": "Yemekhanede Pazar akşam yemeği servisi", "ikon": "fa-solid fa-utensils" },
+      { "saat": "18:30", "vakit": "aksam", "sure": 20, "oncelik": 2, "baslik": "Akşam Namazı", "aciklama": "Fazilet vaktine göre cemaatle akşam namazı", "ikon": "fa-solid fa-mosque" },
+      { "saat": "19:00 – 20:00", "baslik": "Yeni Haftaya Hazırlık & Etüt", "aciklama": "Pazartesi derslerine hazırlık ve kitap mütalaası", "ikon": "fa-solid fa-book-open" },
+      { "saat": "20:00", "sure": 35, "baslik": "Yatsı Namazı", "aciklama": "Mescidde cemaatle yatsı namazı ve tesbihat", "ikon": "fa-solid fa-moon" },
+      { "saat": "23:00", "baslik": "İstirahat (Kapılar Kilitlenecek)", "aciklama": "Yeni haftaya dinç başlamak için gece istirahati — 23:00 kapı kapanışı", "ikon": "fa-solid fa-bed" }
+    ]
+  }
 }

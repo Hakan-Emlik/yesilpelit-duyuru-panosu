@@ -1,6 +1,6 @@
 /**
  * YEŞİLPELİT DUYURU PANOSU — İSTANBUL SAATİ YARDIMCILARI
- * Tüm saat / gün hesapları cihazın saat diliminden bağımsız olarak
+ * Tüm saat / gün / takvim hesapları cihazın saat diliminden bağımsız olarak
  * Europe/Istanbul üzerinden yapılır (yanlış ayarlı TV / tablet koruması).
  */
 const TR_TIME = (() => {
@@ -13,6 +13,26 @@ const TR_TIME = (() => {
     hour: '2-digit', minute: '2-digit', second: '2-digit',
     weekday: 'short', hourCycle: 'h23'
   });
+
+  const longDateFormatter = new Intl.DateTimeFormat('tr-TR', {
+    timeZone: TZ,
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    weekday: 'long'
+  });
+
+  let hijriFormatter = null;
+  try {
+    hijriFormatter = new Intl.DateTimeFormat('tr-TR-u-ca-islamic-umalqura', {
+      timeZone: TZ,
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    });
+  } catch (e) {
+    hijriFormatter = null;
+  }
 
   const pad = (n) => String(n).padStart(2, '0');
 
@@ -52,6 +72,27 @@ const TR_TIME = (() => {
     return Math.round((toUtc(b) - toUtc(a)) / 86400000);
   }
 
+  /** Yılın kaçıncı günü olduğunu İstanbul saatine göre döndürür (1-366). */
+  function dayOfYear() {
+    const t = now();
+    return diffDays(`${t.year}-01-01`, t.dateStr) + 1;
+  }
+
+  /** Uzun Türkçe tarih metni (örn. "3 Aralık 2026 Perşembe"). */
+  function formatLongDate(date = new Date()) {
+    return longDateFormatter.format(date);
+  }
+
+  /** Yedek Hicrî tarih metni. */
+  function formatHijriFallback(date = new Date()) {
+    if (!hijriFormatter) return 'Hicrî Takvim';
+    try {
+      return hijriFormatter.format(date);
+    } catch (e) {
+      return 'Hicrî Takvim';
+    }
+  }
+
   /** 'HH:MM' → gün içindeki dakika. Geçersizse null. */
   function toMinutes(str) {
     if (!str) return null;
@@ -72,5 +113,17 @@ const TR_TIME = (() => {
     return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
   }
 
-  return { TZ, now, addDays, diffDays, toMinutes, fromMinutes, formatDuration, pad };
+  return {
+    TZ,
+    now,
+    addDays,
+    diffDays,
+    dayOfYear,
+    formatLongDate,
+    formatHijriFallback,
+    toMinutes,
+    fromMinutes,
+    formatDuration,
+    pad
+  };
 })();

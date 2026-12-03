@@ -163,6 +163,7 @@ function watchForChanges() {
     path.join(__dirname, 'assets', 'js'),
     path.join(__dirname, 'assets', 'data', 'program.json'),
     path.join(__dirname, 'assets', 'data', 'hikmet.json'),
+    path.join(__dirname, 'assets', 'data', 'duyurular.json'),
     path.join(__dirname, 'assets', 'images'),
     path.join(__dirname, 'assets', 'docs')
   ];

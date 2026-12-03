@@ -18,13 +18,13 @@
 ### 2. 📜 Kurumsal Kimlik & Logo
 - Yeşilpelit Öğrenci Yurdu'nun resmi logosu (`assets/images/logo.png`) sitenin ana başlığında altın çerçeveyle yer alır.
 
-### 3. 📅 Program Vitrini & Akıllı Zaman Akışı
-- **Akıllı Gün Algılama:** Sistem gün kontrolünü İstanbul saatine göre otomatik yapar. Pazartesi – Cuma günleri **Hafta İçi Programı**, Cumartesi – Pazar günleri ise **Hafta Sonu Programı** afişi ve akışı otomatik açılır.
-- **Dinamik Namaz Entegrasyonu:** Zaman çizelgesindeki Akşam Namazı gibi maddeler sabit saat yerine o günün gerçek Fazilet akşam namazı saatine otomatik bağlanır.
+### 3. 📅 Program Vitrini & Akıllı Kronolojik Zaman Çizelgesi
+- **Akıllı 3'lü Gün Algılama:** Sistem gün kontrolünü İstanbul saatine göre otomatik yapar; **Hafta İçi**, **Cumartesi** ve **Pazar** programları ayrı sekmelerde yer alır ve günün sekmesi otomatik açılır.
+- **Dinamik Namaz & Kronolojik Sıralama:** Zaman çizelgesindeki Akşam/Öğle Namazı gibi vakitli maddeler o günün gerçek Fazilet saatine bağlanır, mevsimsel saat kaymalarında otomatik olarak doğru kronolojik sıraya yerleşir ve çakışan ders saatlerinde öncelikli olarak vurgulanır.
+- **Canlı Günlük Zaman Çizelgesi:** Geçmiş, şu anki ve sıradaki tüm etkinlikler durum rozetleriyle listelenir ve aktif etkinliğe otomatik odaklanır.
+- **Kayan Duyuru Şeridi:** Yurt idaresinin anlık duyuru ve hatırlatmaları `assets/data/duyurular.json` üzerinden yönetilen kayan şeritte yayınlanır.
 - **JSON Tabanlı İçerik:** Tüm program akışı `assets/data/program.json` dosyasından okunur; kod değiştirmeden kolayca düzenlenebilir.
-- **Afiş Vitrini:** Ahşap çerçeveli poster önizlemesi ve tıklandığında açılan tam ekran büyütme (lightbox) modu.
-- **PDF İndir & A4 Yazdır:** Aktif olan programa göre A4 formatında yüksek kaliteli PDF belgesi indirilebilir veya doğrudan yazıcıdan A4 tam sayfa olarak basılabilir.
-- **İnteraktif Zaman Akışı:** Canlı saatle senkronize çalışan, içinde bulunulan etkinliği vurgulayan ve sıradaki programa geri sayım yapan sayaç.
+- **Afiş Vitrini, PDF İndir & A4 Yazdır:** Galeri sunumlu poster önizlemesi, tam ekran büyütme (lightbox), A4 PDF indirme ve doğrudan A4 tam sayfa yazdırma desteği.
 
 ### 4. 📖 Günün Hikmeti Köşesi (Âyet-i Kerîme & Hadîs-i Şerîf)
 - Her günün kendi özel âyeti, hadîsi, kaynağı ve tefekkür notu.

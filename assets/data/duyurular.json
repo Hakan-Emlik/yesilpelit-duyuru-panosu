@@ -1,0 +1,38 @@
+{
+  "_aciklama": "Yurt duyuru bandı içerikleri. 'aktif': false yapılırsa bant gizlenir. Yeni duyuru eklemek için 'duyurular' dizisine satır eklemeniz yeterlidir.",
+  "aktif": true,
+  "baslik": "DUYURULAR",
+  "hizSaniye": 42,
+  "duyurular": [
+    {
+      "etiket": "ÖNEMLİ",
+      "ikon": "fa-solid fa-key",
+      "tur": "uyari",
+      "metin": "Yurt giriş kapıları her gece saat 23:00'te kilitlenmektedir; tüm öğrencilerimizin istirahat saatine riayet etmesi önemle rica olunur."
+    },
+    {
+      "etiket": "PAZAR DÜZENİ",
+      "ikon": "fa-solid fa-mug-hot",
+      "tur": "bilgi",
+      "metin": "Pazar günleri sabah kahvaltısı saat 11:00'de, akşam yemeği ise 18:00'de yemekhanede servis edilmektedir."
+    },
+    {
+      "etiket": "MANEVİYAT",
+      "ikon": "fa-solid fa-mosque",
+      "tur": "manevi",
+      "metin": "Beş vakit namazlarımız mescidimizde cemaatle eda edilmekte, sabah namazı sonrası hatim ve vazife halkamız devam etmektedir."
+    },
+    {
+      "etiket": "DERS & ETÜT",
+      "ikon": "fa-solid fa-book-open-reader",
+      "tur": "bilgi",
+      "metin": "Hafta içi 18:15 – 20:00 dahili ders saatlerinde etüt salonları ve koridorlarda sessizliğe özen gösterelim."
+    },
+    {
+      "etiket": "HAFTASONU",
+      "ikon": "fa-solid fa-users",
+      "tur": "manevi",
+      "metin": "Cumartesi günleri 09:45'te ihtisas dersimiz, 11:30'da Evrad-ı Şerif ve 12:00'de Manevi Sohbet programımız icra edilmektedir."
+    }
+  ]
+}
